@@ -330,11 +330,31 @@ mount_dev_views(app)
 app.mount("/", StaticFiles(directory=str(UI_STATIC_DIR), html=True), name="ui")
 
 
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def _refuse_unsafe_exposure() -> None:
+    """Convertit en garde-fou dur la règle déjà documentée dans settings.py :
+    HOST hors loopback sans API_AUTH_ENABLED expose l'API sans auth sur le
+    réseau. Jusqu'ici ce n'était qu'un commentaire — un changement de HOST
+    oublié en même temps que le flip d'auth passait inaperçu au démarrage.
+    """
+    if settings.host not in _LOOPBACK_HOSTS and not settings.api_auth_enabled:
+        logger.error(
+            "Démarrage refusé : HOST={} (hors localhost) mais API_AUTH_ENABLED=false — "
+            "l'API serait exposée sans authentification. Active API_AUTH_ENABLED=true "
+            "et renseigne API_TOKEN avant d'exposer hors localhost.",
+            settings.host,
+        )
+        raise SystemExit(1)
+
+
 def main() -> None:
     """Point d'entrée du process API (FastAPI). Appelé par :
     - `python -m jarvis.app` (entry point cible, B.4)
     - `python main.py` (shim racine pendant la migration)
     """
+    _refuse_unsafe_exposure()
     uvicorn.run(
         "jarvis.app:app",
         host=settings.host,

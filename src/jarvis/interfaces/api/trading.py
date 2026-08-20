@@ -47,7 +47,8 @@ async def trading_journal_today(request: Request) -> dict:
     for f in facts:
         try:
             payload = json.loads(f.object)
-        except (json.JSONDecodeError, TypeError):
+        except (json.JSONDecodeError, TypeError) as e:
+            collector.warning("JRV-TOL-017", "JRV-TOL-017", cause=e)
             continue
         if payload.get("kind") != _FACT_KIND:
             continue

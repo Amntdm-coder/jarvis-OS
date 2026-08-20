@@ -101,6 +101,26 @@ case "${1:-}" in
       VOICE_LOG=/tmp/jarvis/voice.log
       : > "$LK_LOG"; : > "$API_LOG"; : > "$VOICE_LOG"
 
+      # Garde-fou taille de log : en session longue, un flot d erreur (ex. API
+      # externe indisponible en boucle) peut faire grossir un log sans limite
+      # (incident vecu le 20/08 sur un autre projet). On tronque a 2000 lignes
+      # les fichiers qui depassent 50 Mo, verifie toutes les 5 minutes.
+      _log_guard() {
+        local max_bytes=$((50*1024*1024))
+        while true; do
+          sleep 300
+          for f in "$LK_LOG" "$API_LOG" "$VOICE_LOG"; do
+            [ -f "$f" ] || continue
+            sz=$(stat -f%z "$f" 2>/dev/null || echo 0)
+            if [ "$sz" -gt "$max_bytes" ]; then
+              tail -n 2000 "$f" > "$f.tmp" 2>/dev/null && mv "$f.tmp" "$f"
+            fi
+          done
+        done
+      }
+      _log_guard &
+      _pids+=($!)
+
       # 1) LiveKit
       _row_wait "LiveKit" "démarrage..."
       livekit-server --dev --node-ip 127.0.0.1 \

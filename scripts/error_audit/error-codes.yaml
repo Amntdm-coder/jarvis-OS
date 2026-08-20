@@ -468,6 +468,16 @@ JRV-TOL-016:
   since: "0.3.3"
   modules: ["capabilities/tools/trading_journal.py"]
 
+JRV-TOL-017:
+  domain: TOL
+  severity: warning
+  title_fr: Fact de journal de trading corrompu
+  message_fr: Un fact du journal de trading n'a pas pu être décodé (JSON invalide ou champ manquant) et a été ignoré.
+  resolution_fr: Inspecte memory_data/jarvis_memory.db pour le fact concerné — probable écriture partielle.
+  docs: ["04-capabilities/tools/trading_journal.md"]
+  since: "0.3.3"
+  modules: ["capabilities/tools/trading_journal.py", "interfaces/api/trading.py"]
+
 JRV-SKL-001:
   domain: SKL
   severity: error

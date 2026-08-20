@@ -1,6 +1,6 @@
 {
-  "total": 390,
-  "unmapped_count": 0,
+  "total": 403,
+  "unmapped_count": 6,
   "sites": [
     {
       "file": "src/jarvis/analytics/widgets/conso.py",
@@ -68,7 +68,7 @@
     },
     {
       "file": "src/jarvis/bootstrap.py",
-      "line": 652,
+      "line": 668,
       "kind": "except",
       "snippet": "except Exception as exc:  # noqa: BLE001 \u2014 la mission est close, on d\u00e9grade             collector.error(\"JRV-BTS-001\", \"",
       "mapped": true,
@@ -172,7 +172,7 @@
     },
     {
       "file": "src/jarvis/capabilities/skills/lab.py",
-      "line": 374,
+      "line": 368,
       "kind": "except",
       "snippet": "except Exception as exc:  # noqa: BLE001 \u2014 synth\u00e8se foireuse, on log             collector.error(\"JRV-SKL-001\", \"JRV-SKL",
       "mapped": true,
@@ -180,7 +180,7 @@
     },
     {
       "file": "src/jarvis/capabilities/skills/lab.py",
-      "line": 422,
+      "line": 416,
       "kind": "except",
       "snippet": "except Exception as exc:  # noqa: BLE001             collector.error(\"JRV-SKL-001\", \"JRV-SKL-001\", cause=exc)           ",
       "mapped": true,
@@ -188,7 +188,7 @@
     },
     {
       "file": "src/jarvis/capabilities/skills/lab.py",
-      "line": 597,
+      "line": 591,
       "kind": "except",
       "snippet": "except json.JSONDecodeError:             collector.error(\"JRV-SKL-001\", \"JRV-SKL-001\")             return SandboxTestRes",
       "mapped": true,
@@ -196,7 +196,7 @@
     },
     {
       "file": "src/jarvis/capabilities/skills/lab.py",
-      "line": 287,
+      "line": 281,
       "kind": "except",
       "snippet": "except Exception as exc:  # noqa: BLE001 \u2014 best-effort par event                 collector.error(\"JRV-SKL-001\", \"JRV-SKL",
       "mapped": true,
@@ -204,7 +204,7 @@
     },
     {
       "file": "src/jarvis/capabilities/skills/lab.py",
-      "line": 396,
+      "line": 390,
       "kind": "except",
       "snippet": "except (TypeError, json.JSONDecodeError):                 collector.error(\"JRV-SKL-001\", \"JRV-SKL-001\")                 ",
       "mapped": true,
@@ -212,7 +212,7 @@
     },
     {
       "file": "src/jarvis/capabilities/skills/lab.py",
-      "line": 513,
+      "line": 507,
       "kind": "except",
       "snippet": "except TimeoutError:                 collector.error(\"JRV-SKL-001\", \"JRV-SKL-001\")                 # Tue le container   ",
       "mapped": true,
@@ -220,7 +220,7 @@
     },
     {
       "file": "src/jarvis/capabilities/skills/lab.py",
-      "line": 573,
+      "line": 567,
       "kind": "except",
       "snippet": "except TimeoutError:                 collector.error(\"JRV-SKL-001\", \"JRV-SKL-001\")                 proc.kill()          ",
       "mapped": true,
@@ -228,7 +228,7 @@
     },
     {
       "file": "src/jarvis/capabilities/skills/lab.py",
-      "line": 665,
+      "line": 659,
       "kind": "except",
       "snippet": "except Exception as exc:  # noqa: BLE001                 collector.error(\"JRV-SKL-001\", \"JRV-SKL-001\", cause=exc)       ",
       "mapped": true,
@@ -318,13 +318,21 @@
       "file": "src/jarvis/capabilities/tools/calendar.py",
       "line": 92,
       "kind": "except",
+      "snippet": "except FileNotFoundError as e:             # \u00c9tat attendu (OAuth Calendar pas encore configur\u00e9) \u2014 pas une panne d'outil,",
+      "mapped": false,
+      "suggested_code": "JRV-TOL-001"
+    },
+    {
+      "file": "src/jarvis/capabilities/tools/calendar.py",
+      "line": 97,
+      "kind": "except",
       "snippet": "except Exception as e:             collector.error(\"JRV-TOL-001\", \"JRV-TOL-001\", cause=e)             return ToolResult(",
       "mapped": true,
       "suggested_code": "JRV-TOL-001"
     },
     {
       "file": "src/jarvis/capabilities/tools/calendar.py",
-      "line": 126,
+      "line": 131,
       "kind": "except",
       "snippet": "except Exception as e:             collector.error(\"JRV-TOL-001\", \"JRV-TOL-001\", cause=e)             logger.error(f\"Cal",
       "mapped": true,
@@ -332,7 +340,15 @@
     },
     {
       "file": "src/jarvis/capabilities/tools/calendar.py",
-      "line": 169,
+      "line": 174,
+      "kind": "except",
+      "snippet": "except FileNotFoundError as e:             # \u00c9tat attendu (OAuth Calendar pas encore configur\u00e9) \u2014 pas une panne d'outil,",
+      "mapped": false,
+      "suggested_code": "JRV-TOL-001"
+    },
+    {
+      "file": "src/jarvis/capabilities/tools/calendar.py",
+      "line": 179,
       "kind": "except",
       "snippet": "except Exception as e:             collector.error(\"JRV-TOL-001\", \"JRV-TOL-001\", cause=e)             return ToolResult(",
       "mapped": true,
@@ -340,7 +356,7 @@
     },
     {
       "file": "src/jarvis/capabilities/tools/calendar.py",
-      "line": 196,
+      "line": 206,
       "kind": "except",
       "snippet": "except Exception as e:             collector.error(\"JRV-TOL-001\", \"JRV-TOL-001\", cause=e)             logger.error(f\"Cal",
       "mapped": true,
@@ -444,7 +460,7 @@
     },
     {
       "file": "src/jarvis/capabilities/tools/fusion.py",
-      "line": 346,
+      "line": 344,
       "kind": "except",
       "snippet": "except httpx.ConnectError:             collector.error(\"JRV-TOL-001\", \"JRV-TOL-001\")             _client._session_id = N",
       "mapped": true,
@@ -452,7 +468,7 @@
     },
     {
       "file": "src/jarvis/capabilities/tools/fusion.py",
-      "line": 353,
+      "line": 351,
       "kind": "except",
       "snippet": "except Exception as e:             collector.error(\"JRV-TOL-001\", \"JRV-TOL-001\", cause=e)             logger.error(f\"Fus",
       "mapped": true,
@@ -478,13 +494,21 @@
       "file": "src/jarvis/capabilities/tools/gmail.py",
       "line": 93,
       "kind": "except",
+      "snippet": "except FileNotFoundError as e:             # \u00c9tat attendu (OAuth Gmail pas encore configur\u00e9) \u2014 pas une panne d'outil,   ",
+      "mapped": false,
+      "suggested_code": "JRV-TOL-001"
+    },
+    {
+      "file": "src/jarvis/capabilities/tools/gmail.py",
+      "line": 98,
+      "kind": "except",
       "snippet": "except Exception as e:             collector.error(\"JRV-TOL-001\", \"JRV-TOL-001\", cause=e)             return ToolResult(",
       "mapped": true,
       "suggested_code": "JRV-TOL-001"
     },
     {
       "file": "src/jarvis/capabilities/tools/gmail.py",
-      "line": 142,
+      "line": 147,
       "kind": "except",
       "snippet": "except Exception as e:             collector.error(\"JRV-TOL-001\", \"JRV-TOL-001\", cause=e)             logger.error(f\"Gma",
       "mapped": true,
@@ -495,6 +519,14 @@
       "line": 139,
       "kind": "except",
       "snippet": "except Exception:             collector.error(\"JRV-TOL-001\", \"JRV-TOL-001\")             pass",
+      "mapped": true,
+      "suggested_code": "JRV-TOL-001"
+    },
+    {
+      "file": "src/jarvis/capabilities/tools/market_futures.py",
+      "line": 119,
+      "kind": "except",
+      "snippet": "except Exception as e:             collector.error(\"JRV-TOL-015\", \"JRV-TOL-015\", cause=e)             return ToolResult(",
       "mapped": true,
       "suggested_code": "JRV-TOL-001"
     },
@@ -548,7 +580,7 @@
     },
     {
       "file": "src/jarvis/capabilities/tools/registry.py",
-      "line": 101,
+      "line": 105,
       "kind": "except",
       "snippet": "except Exception as e:             collector.error(code, f\"Tool {name} failed\", cause=e)             logger.error(\"Tool ",
       "mapped": true,
@@ -608,6 +640,46 @@
       "kind": "except",
       "snippet": "except Exception as exc:             collector.error(\"JRV-TOL-001\", \"JRV-TOL-001\", cause=exc)             logger.error(\"",
       "mapped": true,
+      "suggested_code": "JRV-TOL-001"
+    },
+    {
+      "file": "src/jarvis/capabilities/tools/trading_journal.py",
+      "line": 177,
+      "kind": "except",
+      "snippet": "except Exception as e:             collector.error(\"JRV-TOL-016\", \"JRV-TOL-016\", cause=e)             return ToolResult(",
+      "mapped": true,
+      "suggested_code": "JRV-TOL-001"
+    },
+    {
+      "file": "src/jarvis/capabilities/tools/trading_journal.py",
+      "line": 303,
+      "kind": "except",
+      "snippet": "except Exception as e:             collector.error(\"JRV-TOL-016\", \"JRV-TOL-016\", cause=e)             return ToolResult(",
+      "mapped": true,
+      "suggested_code": "JRV-TOL-001"
+    },
+    {
+      "file": "src/jarvis/capabilities/tools/trading_journal.py",
+      "line": 364,
+      "kind": "except",
+      "snippet": "except Exception as e:             collector.error(\"JRV-TOL-016\", \"JRV-TOL-016\", cause=e)             return ToolResult(",
+      "mapped": true,
+      "suggested_code": "JRV-TOL-001"
+    },
+    {
+      "file": "src/jarvis/capabilities/tools/trading_journal.py",
+      "line": 332,
+      "kind": "except",
+      "snippet": "except (json.JSONDecodeError, TypeError) as e:                     collector.warning(\"JRV-TOL-017\", \"JRV-TOL-017\", cause",
+      "mapped": true,
+      "suggested_code": "JRV-TOL-001"
+    },
+    {
+      "file": "src/jarvis/capabilities/tools/trading_journal.py",
+      "line": 341,
+      "kind": "except",
+      "snippet": "except ValueError:                     continue",
+      "mapped": false,
       "suggested_code": "JRV-TOL-001"
     },
     {
@@ -846,7 +918,7 @@
       "file": "src/jarvis/engine/mission/backends/rpc.py",
       "line": 208,
       "kind": "except",
-      "snippet": "except asyncio.CancelledError:                 collector.error(\"JRV-MSN-001\", \"JRV-MSN-001\")                 pass",
+      "snippet": "except asyncio.CancelledError:                 # jrv: pas de code \u2014 annulation normale de la tache, pas une panne       ",
       "mapped": true,
       "suggested_code": "JRV-MSN-001"
     },
@@ -910,7 +982,7 @@
       "file": "src/jarvis/engine/mission/docker_executor.py",
       "line": 186,
       "kind": "except",
-      "snippet": "except FileNotFoundError:             collector.error(\"JRV-MSN-001\", \"JRV-MSN-001\")             return False",
+      "snippet": "except FileNotFoundError:             # jrv: pas de code \u2014 sonde de capacite \u2014 docker absent, False EST la reponse      ",
       "mapped": true,
       "suggested_code": "JRV-MSN-001"
     },
@@ -1152,6 +1224,14 @@
       "kind": "except",
       "snippet": "except Exception as e:             collector.warning(\"JRV-PRO-001\", \"JRV-PRO-001\", cause=e)             logger.warning(f",
       "mapped": true,
+      "suggested_code": "JRV-PRO-001"
+    },
+    {
+      "file": "src/jarvis/engine/proactive/collectors/market.py",
+      "line": 43,
+      "kind": "except",
+      "snippet": "except Exception as e:                 logger.warning(f\"MarketCollector: {instrument} indisponible ({e})\")              ",
+      "mapped": false,
       "suggested_code": "JRV-PRO-001"
     },
     {
@@ -1878,7 +1958,7 @@
       "file": "src/jarvis/interfaces/api/local_music.py",
       "line": 63,
       "kind": "except",
-      "snippet": "except FileNotFoundError:         collector.error(\"JRV-API-001\", \"JRV-API-001\")         logger.debug(\"nowplaying-cli not",
+      "snippet": "except FileNotFoundError:         # jrv: pas de code \u2014 nowplaying-cli est optionnel (macOS), son absence est nominale   ",
       "mapped": true,
       "suggested_code": "JRV-API-001"
     },
@@ -2156,7 +2236,7 @@
     },
     {
       "file": "src/jarvis/interfaces/api/system.py",
-      "line": 100,
+      "line": 112,
       "kind": "except",
       "snippet": "except Exception:         collector.error(\"JRV-API-001\", \"JRV-API-001\")         checks[\"docker\"] = {\"status\": \"error\", \"",
       "mapped": true,
@@ -2164,7 +2244,7 @@
     },
     {
       "file": "src/jarvis/interfaces/api/system.py",
-      "line": 111,
+      "line": 123,
       "kind": "except",
       "snippet": "except Exception:         collector.error(\"JRV-API-001\", \"JRV-API-001\")         checks[\"skills\"] = {\"status\": \"warning\",",
       "mapped": true,
@@ -2172,7 +2252,7 @@
     },
     {
       "file": "src/jarvis/interfaces/api/system.py",
-      "line": 201,
+      "line": 213,
       "kind": "except",
       "snippet": "except Exception:         collector.error(\"JRV-API-001\", \"JRV-API-001\")         pass",
       "mapped": true,
@@ -2188,23 +2268,7 @@
     },
     {
       "file": "src/jarvis/interfaces/api/system.py",
-      "line": 65,
-      "kind": "except",
-      "snippet": "except Exception:             collector.error(\"JRV-API-001\", \"JRV-API-001\")             checks[\"elevenlabs\"] = {\"status\"",
-      "mapped": true,
-      "suggested_code": "JRV-API-001"
-    },
-    {
-      "file": "src/jarvis/interfaces/api/system.py",
-      "line": 78,
-      "kind": "except",
-      "snippet": "except Exception:             collector.error(\"JRV-API-001\", \"JRV-API-001\")             checks[\"deepgram\"] = {\"status\": ",
-      "mapped": true,
-      "suggested_code": "JRV-API-001"
-    },
-    {
-      "file": "src/jarvis/interfaces/api/system.py",
-      "line": 146,
+      "line": 158,
       "kind": "except",
       "snippet": "except Exception:             collector.error(\"JRV-API-001\", \"JRV-API-001\")             pass",
       "mapped": true,
@@ -2212,10 +2276,50 @@
     },
     {
       "file": "src/jarvis/interfaces/api/system.py",
-      "line": 245,
+      "line": 257,
       "kind": "except",
       "snippet": "except Exception:             collector.error(\"JRV-API-001\", \"JRV-API-001\")             pass",
       "mapped": true,
+      "suggested_code": "JRV-API-001"
+    },
+    {
+      "file": "src/jarvis/interfaces/api/system.py",
+      "line": 66,
+      "kind": "except",
+      "snippet": "except Exception:                 collector.error(\"JRV-API-001\", \"JRV-API-001\")                 checks[\"elevenlabs\"] = {",
+      "mapped": true,
+      "suggested_code": "JRV-API-001"
+    },
+    {
+      "file": "src/jarvis/interfaces/api/system.py",
+      "line": 85,
+      "kind": "except",
+      "snippet": "except Exception:                 collector.error(\"JRV-API-001\", \"JRV-API-001\")                 checks[\"deepgram\"] = {\"s",
+      "mapped": true,
+      "suggested_code": "JRV-API-001"
+    },
+    {
+      "file": "src/jarvis/interfaces/api/trading.py",
+      "line": 34,
+      "kind": "except",
+      "snippet": "except Exception as e:             collector.error(\"JRV-TOL-015\", \"JRV-TOL-015\", cause=e)             quotes[instrument]",
+      "mapped": true,
+      "suggested_code": "JRV-API-001"
+    },
+    {
+      "file": "src/jarvis/interfaces/api/trading.py",
+      "line": 50,
+      "kind": "except",
+      "snippet": "except (json.JSONDecodeError, TypeError) as e:             collector.warning(\"JRV-TOL-017\", \"JRV-TOL-017\", cause=e)     ",
+      "mapped": true,
+      "suggested_code": "JRV-API-001"
+    },
+    {
+      "file": "src/jarvis/interfaces/api/trading.py",
+      "line": 59,
+      "kind": "except",
+      "snippet": "except ValueError:             continue",
+      "mapped": false,
       "suggested_code": "JRV-API-001"
     },
     {
@@ -2254,7 +2358,7 @@
       "file": "src/jarvis/interfaces/api/websocket.py",
       "line": 66,
       "kind": "except",
-      "snippet": "except WebSocketDisconnect:         collector.error(\"JRV-WS-001\", \"JRV-WS-001\")         pass",
+      "snippet": "except WebSocketDisconnect:         # jrv: pas de code \u2014 deconnexion normale du client         pass",
       "mapped": true,
       "suggested_code": "JRV-WS-001"
     },
@@ -2270,7 +2374,7 @@
       "file": "src/jarvis/interfaces/api/websocket.py",
       "line": 339,
       "kind": "except",
-      "snippet": "except WebSocketDisconnect:         collector.error(\"JRV-WS-001\", \"JRV-WS-001\")         logger.info(\"WebSocket connectio",
+      "snippet": "except WebSocketDisconnect:         # jrv: pas de code \u2014 deconnexion normale du client         logger.info(\"WebSocket co",
       "mapped": true,
       "suggested_code": "JRV-WS-001"
     },
@@ -2380,7 +2484,7 @@
     },
     {
       "file": "src/jarvis/interfaces/channels/discord_bot.py",
-      "line": 36,
+      "line": 35,
       "kind": "except",
       "snippet": "except ImportError:     collector.warning(\"JRV-MSG-001\", \"JRV-MSG-001\")     DISCORD_AVAILABLE = False",
       "mapped": true,
@@ -2388,7 +2492,7 @@
     },
     {
       "file": "src/jarvis/interfaces/channels/discord_bot.py",
-      "line": 131,
+      "line": 125,
       "kind": "except",
       "snippet": "except Exception as exc:  # noqa: BLE001             collector.warning(\"JRV-MSG-001\", \"JRV-MSG-001\", cause=exc)         ",
       "mapped": true,
@@ -2534,7 +2638,7 @@
       "file": "src/jarvis/kernel/bundle.py",
       "line": 328,
       "kind": "except",
-      "snippet": "except FileNotFoundError:         collector.error(\"JRV-KRN-002\", \"JRV-KRN-002\")         pass",
+      "snippet": "except FileNotFoundError:         # jrv: pas de code \u2014 sonde de prerequis, l'absence est un cas prevu         pass",
       "mapped": true,
       "suggested_code": "JRV-KRN-002"
     },
@@ -2580,7 +2684,7 @@
     },
     {
       "file": "src/jarvis/kernel/error_hooks.py",
-      "line": 62,
+      "line": 65,
       "kind": "except",
       "snippet": "except RuntimeError:  # jrv: no running loop at hook install         try:             target = asyncio.get_event_loop() ",
       "mapped": true,
@@ -2588,7 +2692,7 @@
     },
     {
       "file": "src/jarvis/kernel/error_hooks.py",
-      "line": 65,
+      "line": 68,
       "kind": "except",
       "snippet": "except RuntimeError:  # jrv: no event loop fallback failed             return",
       "mapped": true,
@@ -2596,7 +2700,7 @@
     },
     {
       "file": "src/jarvis/kernel/preflight.py",
-      "line": 178,
+      "line": 180,
       "kind": "except",
       "snippet": "except urllib.error.HTTPError as e:         if e.code in (401, 403):             _warn(                 \"JRV-KRN-008\",  ",
       "mapped": true,
@@ -2604,7 +2708,7 @@
     },
     {
       "file": "src/jarvis/kernel/preflight.py",
-      "line": 191,
+      "line": 193,
       "kind": "except",
       "snippet": "except Exception:  # jrv: offline network \u2014 non-blocking         pass",
       "mapped": true,
@@ -2612,7 +2716,7 @@
     },
     {
       "file": "src/jarvis/kernel/preflight.py",
-      "line": 201,
+      "line": 203,
       "kind": "except",
       "snippet": "except OSError:         _err(             \"JRV-KRN-010\",             f\"Port {port} d\u00e9j\u00e0 utilis\u00e9\",             f\"Le port ",
       "mapped": true,
@@ -2620,7 +2724,7 @@
     },
     {
       "file": "src/jarvis/kernel/preflight.py",
-      "line": 81,
+      "line": 83,
       "kind": "except",
       "snippet": "except Exception as e:  # jrv: probe missing dep import             missing.append((mod, role, type(e).__name__))",
       "mapped": true,
@@ -2628,7 +2732,7 @@
     },
     {
       "file": "src/jarvis/kernel/preflight.py",
-      "line": 211,
+      "line": 213,
       "kind": "except",
       "snippet": "except Exception:  # jrv: socket close best-effort             pass",
       "mapped": true,
@@ -2636,7 +2740,7 @@
     },
     {
       "file": "src/jarvis/kernel/preflight.py",
-      "line": 223,
+      "line": 226,
       "kind": "except",
       "snippet": "except Exception as e:             _err(\"JRV-KRN-011\", f\"\u00c9chec de la v\u00e9rification \u00ab {chk.__name__} \u00bb\", str(e))          ",
       "mapped": true,
@@ -2716,7 +2820,7 @@
     },
     {
       "file": "src/jarvis/providers/llm/api.py",
-      "line": 909,
+      "line": 912,
       "kind": "except",
       "snippet": "except Exception as e:             collector.error(\"JRV-LLM-002\", \"JRV-LLM-002\", cause=e)             logger.error(\"Gemi",
       "mapped": true,
@@ -2724,7 +2828,7 @@
     },
     {
       "file": "src/jarvis/providers/llm/api.py",
-      "line": 1145,
+      "line": 1148,
       "kind": "except",
       "snippet": "except Exception as e:             collector.error(\"JRV-LLM-002\", \"JRV-LLM-002\", cause=e)             logger.error(\"Open",
       "mapped": true,
@@ -2756,7 +2860,7 @@
     },
     {
       "file": "src/jarvis/providers/llm/api.py",
-      "line": 1060,
+      "line": 1063,
       "kind": "except",
       "snippet": "except _json.JSONDecodeError:                 collector.error(\"JRV-LLM-002\", \"JRV-LLM-002\")                 tool_input =",
       "mapped": true,
@@ -2772,7 +2876,7 @@
     },
     {
       "file": "src/jarvis/providers/llm/api.py",
-      "line": 1117,
+      "line": 1120,
       "kind": "except",
       "snippet": "except _json.JSONDecodeError:                     collector.error(\"JRV-LLM-002\", \"JRV-LLM-002\")                     inp ",
       "mapped": true,

@@ -103,7 +103,7 @@ class TelegramChannel(ChannelAdapter):
         self._legacy_gateway = gateway
         self._dispatch_cb: DispatchCallback | None = None
         self._token = os.getenv("TELEGRAM_BOT_TOKEN", "")
-        self._owner_id = int(os.getenv("TELEGRAM_OWNER_ID", "0"))
+        self._owner_id = int(os.getenv("TELEGRAM_OWNER_ID") or "0")
         self._app: Application | None = None  # type: ignore[type-arg]
         self._started = False
 

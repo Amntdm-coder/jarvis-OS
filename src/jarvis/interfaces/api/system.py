@@ -53,31 +53,43 @@ async def jarvis_doctor() -> dict:
             collector.error("JRV-API-001", "JRV-API-001")
             checks["anthropic"] = {"status": "error", "detail": "Inaccessible"}
 
-        try:
-            r = await c.get(
-                "https://api.elevenlabs.io/v1/user",
-                headers={"xi-api-key": os.getenv("ELEVENLABS_API_KEY", "")},
-            )
+        if settings.tts_provider == "elevenlabs":
+            try:
+                r = await c.get(
+                    "https://api.elevenlabs.io/v1/user",
+                    headers={"xi-api-key": os.getenv("ELEVENLABS_API_KEY", "")},
+                )
+                checks["elevenlabs"] = {
+                    "status": "ok" if r.status_code == 200 else "error",
+                    "detail": os.getenv("ELEVENLABS_MODEL", "—"),
+                }
+            except Exception:
+                collector.error("JRV-API-001", "JRV-API-001")
+                checks["elevenlabs"] = {"status": "error", "detail": "Inaccessible"}
+        else:
             checks["elevenlabs"] = {
-                "status": "ok" if r.status_code == 200 else "error",
-                "detail": os.getenv("ELEVENLABS_MODEL", "—"),
+                "status": "ok",
+                "detail": f"Non utilisé (TTS_PROVIDER={settings.tts_provider})",
             }
-        except Exception:
-            collector.error("JRV-API-001", "JRV-API-001")
-            checks["elevenlabs"] = {"status": "error", "detail": "Inaccessible"}
 
-        try:
-            r = await c.get(
-                "https://api.deepgram.com/v1/projects",
-                headers={"Authorization": f"Token {os.getenv('DEEPGRAM_API_KEY', '')}"},
-            )
+        if settings.stt_provider == "deepgram":
+            try:
+                r = await c.get(
+                    "https://api.deepgram.com/v1/projects",
+                    headers={"Authorization": f"Token {os.getenv('DEEPGRAM_API_KEY', '')}"},
+                )
+                checks["deepgram"] = {
+                    "status": "ok" if r.status_code == 200 else "error",
+                    "detail": "Nova-2",
+                }
+            except Exception:
+                collector.error("JRV-API-001", "JRV-API-001")
+                checks["deepgram"] = {"status": "error", "detail": "Inaccessible"}
+        else:
             checks["deepgram"] = {
-                "status": "ok" if r.status_code == 200 else "error",
-                "detail": "Nova-2",
+                "status": "ok",
+                "detail": f"Non utilisé (STT_PROVIDER={settings.stt_provider})",
             }
-        except Exception:
-            collector.error("JRV-API-001", "JRV-API-001")
-            checks["deepgram"] = {"status": "error", "detail": "Inaccessible"}
 
     token = os.getenv("MAPBOX_TOKEN", "")
     checks["mapbox"] = {

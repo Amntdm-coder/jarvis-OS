@@ -19,6 +19,7 @@ from jarvis.engine.proactive.collectors.calendar import CalendarCollector
 from jarvis.engine.proactive.collectors.email import EmailCollector
 from jarvis.engine.proactive.collectors.home_assistant import HomeAssistantCollector
 from jarvis.engine.proactive.collectors.jarvis import JarvisCollector
+from jarvis.engine.proactive.collectors.market import MarketCollector
 from jarvis.engine.proactive.collectors.news import NewsCollector
 from jarvis.engine.proactive.collectors.tasks import TaskCollector
 from jarvis.engine.proactive.collectors.weather import WeatherCollector
@@ -39,6 +40,7 @@ class WorldState:
     news_summary: str = ""
     jarvis_summary: str = ""
     weather_summary: str = ""
+    market_summary: str = ""
 
     cross_domain_connections: list[str] = field(default_factory=list)
     tensions: list[str] = field(default_factory=list)
@@ -58,6 +60,8 @@ class WorldState:
             sections.append(f"## MISSIONS JARVIS\n{self.jarvis_summary}")
         if self.weather_summary:
             sections.append(f"## MÉTÉO\n{self.weather_summary}")
+        if self.market_summary:
+            sections.append(f"## MARCHÉS FUTURES\n{self.market_summary}")
         if self.news_summary:
             sections.append(f"## ACTUALITÉS PERTINENTES\n{self.news_summary}")
         if self.cross_domain_connections:
@@ -81,6 +85,7 @@ class ContextBuilder:
             JarvisCollector(),
             WeatherCollector(),
             HomeAssistantCollector(),  # ← NOUVEAU : Intégration Home Assistant proactive
+            MarketCollector(),
         ]
 
     async def build(self) -> WorldState:
@@ -108,8 +113,12 @@ class ContextBuilder:
         state.calendar_summary = self._summarize_calendar(collection.by_type(ItemType.EVENT))
         state.tasks_summary = self._summarize_tasks(collection.by_type(ItemType.TASK))
         weather_items = [i for i in collection.by_type(ItemType.NEWS) if i.source == "weather"]
-        news_items = [i for i in collection.by_type(ItemType.NEWS) if i.source != "weather"]
+        market_items = [i for i in collection.by_type(ItemType.NEWS) if i.source == "market"]
+        news_items = [
+            i for i in collection.by_type(ItemType.NEWS) if i.source not in ("weather", "market")
+        ]
         state.weather_summary = self._summarize_weather(weather_items)
+        state.market_summary = self._summarize_market(market_items)
         state.news_summary = self._summarize_news(news_items)
         state.jarvis_summary = self._summarize_jarvis(
             collection.by_type(ItemType.MISSION) + collection.by_type(ItemType.MEMORY)
@@ -154,6 +163,11 @@ class ContextBuilder:
         return "\n".join(f"  - {t.title}" for t in tasks[:10])
 
     def _summarize_weather(self, items: list[ContextItem]) -> str:
+        if not items:
+            return ""
+        return "\n".join(i.summary for i in items)
+
+    def _summarize_market(self, items: list[ContextItem]) -> str:
         if not items:
             return ""
         return "\n".join(i.summary for i in items)

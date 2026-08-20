@@ -90,6 +90,11 @@ class GmailListTool(Tool):
 
         try:
             creds = await asyncio.to_thread(_load_gmail_creds, self._creds, self._token)
+        except FileNotFoundError as e:
+            # État attendu (OAuth Gmail pas encore configuré) — pas une panne d'outil,
+            # ne pas polluer les logs en ERROR à chaque cycle de collecte proactive.
+            logger.debug(f"Gmail credentials non configurés : {e}")
+            return ToolResult(content=f"Erreur credentials Gmail : {e}", is_error=True)
         except Exception as e:
             collector.error("JRV-TOL-001", "JRV-TOL-001", cause=e)
             return ToolResult(content=f"Erreur credentials Gmail : {e}", is_error=True)

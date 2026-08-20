@@ -644,7 +644,10 @@ class GeminiProvider(LLMProvider):
         except ImportError as exc:
             collector.error("JRV-LLM-002", "JRV-LLM-002", cause=exc)
             raise ImportError("google-genai requis : pip install google-genai") from exc
-        api_key = os.environ.get("GEMINI_API_KEY", "")
+        # GEMINI_API_KEY est la variable dédiée au backend de chat ; GOOGLE_API_KEY
+        # (TTS Gemini / Calendar / Drive) sert de repli si seule celle-ci est définie —
+        # les deux acceptent la même clé ai.google.dev.
+        api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY", "")
         self._client = genai.Client(api_key=api_key)
         self._model = model or os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
         self._max_tokens = max_tokens

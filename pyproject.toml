@@ -58,6 +58,8 @@ dependencies = [
     "fastembed>=0.4.0",
     # Musique locale Linux : MPRIS via D-Bus (pur Python, sans binaire système)
     "jeepney>=0.9.0",
+    "jsonschema>=4.26.0",
+    "yfinance>=1.6.0",
 ]
 
 [project.optional-dependencies]
@@ -256,6 +258,25 @@ source_modules = [
     "jarvis.bootstrap",
 ]
 forbidden_modules = ["config"]
+
+[tool.uv]
+# onnxruntime==1.25.0 (résolu via fastembed/faster-whisper/livekit-plugins-
+# silero/livekit-plugins-turn-detector) n'a plus de wheel macOS x86_64
+# (Intel) depuis la 1.24 — seuls arm64/Linux/Windows sont couverts. 1.23.2
+# est la dernière version à embarquer encore un wheel Intel Mac ; on force
+# cette version pour permettre `uv sync` sur Mac Intel. À retirer si/quand
+# ce Mac est remplacé par de l'Apple Silicon ou si upstream restaure le
+# support Intel.
+# torch/torchvision (résolus via ultralytics et RealtimeSTT) ont eux aussi
+# abandonné les wheels macOS x86_64 après la 2.2.x — 2.2.2 est la dernière
+# ligne (torch+torchvision+torchaudio) encore couverte sur Intel Mac.
+override-dependencies = [
+    "onnxruntime==1.23.2",
+    "torch==2.2.2",
+    "torchvision==0.17.2",
+    "torchaudio==2.2.2",
+    "numpy==1.26.4",
+]
 
 [tool.mypy]
 # Scope strict : kernel + test de conformité des Protocols (CDC §F.1.3bis).

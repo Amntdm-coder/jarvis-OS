@@ -42,6 +42,7 @@ from jarvis.capabilities.tools.capability import ReportMissingCapabilityTool
 from jarvis.capabilities.tools.cli import CLIRunnerTool, ExecuteCLITool
 from jarvis.capabilities.tools.filesystem import FindFilesTool, ReadFileTool
 from jarvis.capabilities.tools.gmail import GmailListTool, send_gmail_draft
+from jarvis.capabilities.tools.market_futures import MarketFuturesTool
 from jarvis.capabilities.tools.memory import (
     CrossSessionRecallTool,
     MemoryLoadTopicTool,
@@ -55,6 +56,11 @@ from jarvis.capabilities.tools.show_view import ShowViewTool
 from jarvis.capabilities.tools.skills import SkillCreateTool, SkillImproveTool, SkillListTool
 from jarvis.capabilities.tools.spotify import SpotifyTool
 from jarvis.capabilities.tools.subagent import ScriptRPCTool, SpawnSubagentTool
+from jarvis.capabilities.tools.trading_journal import (
+    CheckRiskRulesTool,
+    DailyReviewTool,
+    LogTradeIdeaTool,
+)
 from jarvis.capabilities.tools.vision import VisionTool
 from jarvis.capabilities.tools.weather import WeatherTool
 from jarvis.engine.agent import Agent
@@ -312,6 +318,16 @@ def build(
         GmailListTool(credentials_path=_google_creds, token_path=_gmail_token),
         ExecutePresetTool(tool_registry=tool_registry, tts_engine=tts_engine),
         CrossSessionRecallTool(fts_index=fts_index, vector_index=vector_index),
+        MarketFuturesTool(),
+        CheckRiskRulesTool(
+            capital_usd=settings.trading_capital_usd, max_risk_pct=settings.trading_max_risk
+        ),
+        LogTradeIdeaTool(
+            kernel=memory_kernel,
+            capital_usd=settings.trading_capital_usd,
+            max_risk_pct=settings.trading_max_risk,
+        ),
+        DailyReviewTool(kernel=memory_kernel),
     )
     tool_registry.replace_skill_tools(*skill_registry.get_all_tools())
 

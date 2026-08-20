@@ -116,7 +116,7 @@ class SpeedRouter:
                 stripped = _ANY_TAG_RE.sub("", buffer)
                 tag_consumed_all = not stripped
 
-        logger.debug("SpeedRouter", route=route.value)
+        logger.debug(f"SpeedRouter route={route.value} raw_buffer={buffer[:120]!r}")
 
         async def _tail() -> AsyncIterator[str]:
             if prefix:

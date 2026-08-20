@@ -60,6 +60,9 @@ skills_data/installed/
 # ── SQLite (reconstruisible) ──────────────────────────────────
 *.db
 
+# ── Knowledge graph /graphify (régénérable via `graphify update .`) ─
+graphify-out/
+
 # ── OS / Éditeurs ─────────────────────────────────────────────
 .DS_Store
 Thumbs.db

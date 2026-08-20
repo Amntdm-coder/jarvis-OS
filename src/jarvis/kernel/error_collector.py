@@ -50,7 +50,10 @@ class ErrorCollector:
         emit_to_stderr(code, formatted, level=emit_level)
         log_fn = logger.warning if severity == "warning" else logger.error
         log_fn(
-            formatted,
+            # Échappe les accolades littérales (ex: dict Python dans le message
+            # d'une exception d'API) — loguru interprète {} comme des champs
+            # str.format() et lève un KeyError sinon.
+            formatted.replace("{", "{{").replace("}", "}}"),
             code=code,
             domain=spec.get("domain"),
             context=context or {},

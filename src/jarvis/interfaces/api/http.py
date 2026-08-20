@@ -18,6 +18,7 @@ from jarvis.interfaces.api.proactive import router as _proactive_router
 from jarvis.interfaces.api.sessions import router as _sessions_router
 from jarvis.interfaces.api.skills import router as _skills_router
 from jarvis.interfaces.api.system import router as _system_router
+from jarvis.interfaces.api.trading import router as _trading_router
 from jarvis.interfaces.api.ui import router as _ui_router
 from jarvis.interfaces.api.vision import router as _vision_router
 
@@ -33,3 +34,4 @@ router.include_router(_proactive_router)
 router.include_router(_vision_router)
 router.include_router(_chat_router)
 router.include_router(_analytics_router)
+router.include_router(_trading_router)

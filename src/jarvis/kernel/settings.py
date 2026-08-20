@@ -365,6 +365,16 @@ class Settings(BaseSettings):
     proactive_lon: float = Field(default=4.85, description="Longitude pour la météo proactive.")
     proactive_city: str = Field(default="Lyon", description="Nom de ville pour la météo proactive.")
 
+    # ── Trading (journal + règles de risque) ───────────────────
+    trading_capital_usd: float = Field(
+        default=10000.0,
+        description="Capital de référence (USD) pour le calcul du risque max par trade.",
+    )
+    trading_max_risk: float = Field(
+        default=1.0,
+        description="Risque max par trade, en % du capital (défaut 1%).",
+    )
+
     # ── Home Assistant ────────────────────────────────────────
     home_assistant_url: str = Field(
         default="http://homeassistant.local:8123",

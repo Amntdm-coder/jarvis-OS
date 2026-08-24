@@ -39,6 +39,7 @@ from livekit.plugins.google.beta import gemini_tts
 
 from jarvis.bootstrap import build
 from jarvis.capabilities.skills.registry import SkillRegistry
+from jarvis.interfaces.voice import piper_tts
 from jarvis.kernel.error_collector import collector  # jrv: autofix
 from jarvis.kernel.paths import PROJECT_ROOT  # noqa: E402
 from jarvis.kernel.settings import settings
@@ -399,10 +400,20 @@ def _build_voice_tts(env: dict) -> object:
                    ElevenLabs : dès que Gemini renvoie 429 (quota), LiveKit
                    bascule sur ElevenLabs sans couper la conversation.
     'elevenlabs' → ElevenLabs seul (défaut).
-    'piper'      → pas de plugin LiveKit temps réel → repli ElevenLabs.
+    'piper'      → Piper local via adaptateur maison (piper_tts.TTS) —
+                   synthèse non-streamée (phrase entière d'un coup, latence
+                   plus élevée qu'ElevenLabs) mais gratuit, illimité, aucune
+                   dépendance réseau. Choisi en repli concret le jour où
+                   ElevenLabs (plan gratuit, API bloquée) et Gemini TTS
+                   (crédits épuisés) étaient tous deux indisponibles.
     """
     provider = env.get("TTS_PROVIDER", "elevenlabs").strip().lower()
     has_eleven = bool(env.get("ELEVENLABS_API_KEY", os.getenv("ELEVENLABS_API_KEY", "")))
+
+    if provider == "piper":
+        model_path = env.get("PIPER_MODEL_PATH") or str(settings.piper_model_path)
+        logger.info("TTS pipeline = Piper local (%s)", model_path)
+        return piper_tts.TTS(model_path=model_path)
 
     if provider == "gemini":
         gemini = gemini_tts.TTS(

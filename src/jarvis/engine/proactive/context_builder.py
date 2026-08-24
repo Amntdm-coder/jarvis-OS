@@ -21,6 +21,7 @@ from jarvis.engine.proactive.collectors.home_assistant import HomeAssistantColle
 from jarvis.engine.proactive.collectors.jarvis import JarvisCollector
 from jarvis.engine.proactive.collectors.market import MarketCollector
 from jarvis.engine.proactive.collectors.news import NewsCollector
+from jarvis.engine.proactive.collectors.polaris import PolarisCollector
 from jarvis.engine.proactive.collectors.tasks import TaskCollector
 from jarvis.engine.proactive.collectors.weather import WeatherCollector
 from jarvis.engine.proactive.schemas import CollectionResult, ContextItem, ItemType, Priority
@@ -86,6 +87,7 @@ class ContextBuilder:
             WeatherCollector(),
             HomeAssistantCollector(),  # ← NOUVEAU : Intégration Home Assistant proactive
             MarketCollector(),
+            PolarisCollector(),
         ]
 
     async def build(self) -> WorldState:

@@ -478,6 +478,16 @@ JRV-TOL-017:
   since: "0.3.3"
   modules: ["capabilities/tools/trading_journal.py", "interfaces/api/trading.py"]
 
+JRV-TOL-018:
+  domain: TOL
+  severity: warning
+  title_fr: Échec lecture CRM Polaris
+  message_fr: Un outil crm_pipeline/crm_installateurs/crm_report n'a pas pu lire le fichier CRM Polaris (.numbers).
+  resolution_fr: Vérifie que POLARIS_CRM_PATH pointe vers un fichier .numbers existant et que Numbers n'a pas le fichier verrouillé en édition exclusive.
+  docs: ["04-capabilities/tools/polaris_crm.md"]
+  since: "0.3.3"
+  modules: ["capabilities/tools/polaris_crm.py"]
+
 JRV-SKL-001:
   domain: SKL
   severity: error

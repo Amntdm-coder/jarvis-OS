@@ -375,6 +375,15 @@ class Settings(BaseSettings):
         description="Risque max par trade, en % du capital (défaut 1%).",
     )
 
+    # ── Polaris (apporteur d'affaires bâtiment — CRM) ───────────
+    polaris_crm_path: str = Field(
+        default="~/Desktop/Polaris Affaire /CRM POLARIS.numbers",
+        description=(
+            "Chemin du fichier CRM Polaris (.numbers). Lecture seule — "
+            "jamais d'écriture dans ce fichier."
+        ),
+    )
+
     # ── Home Assistant ────────────────────────────────────────
     home_assistant_url: str = Field(
         default="http://homeassistant.local:8123",

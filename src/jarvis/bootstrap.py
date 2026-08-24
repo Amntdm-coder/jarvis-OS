@@ -50,6 +50,11 @@ from jarvis.capabilities.tools.memory import (
     MemoryTopicWriteTool,
 )
 from jarvis.capabilities.tools.notion import NotionTasksTool
+from jarvis.capabilities.tools.polaris_crm import (
+    CrmInstallateursTool,
+    CrmPipelineTool,
+    CrmReportTool,
+)
 from jarvis.capabilities.tools.preset import ExecutePresetTool
 from jarvis.capabilities.tools.registry import ToolRegistry
 from jarvis.capabilities.tools.show_view import ShowViewTool
@@ -328,6 +333,9 @@ def build(
             max_risk_pct=settings.trading_max_risk,
         ),
         DailyReviewTool(kernel=memory_kernel),
+        CrmPipelineTool(crm_path=Path(settings.polaris_crm_path).expanduser()),
+        CrmInstallateursTool(crm_path=Path(settings.polaris_crm_path).expanduser()),
+        CrmReportTool(crm_path=Path(settings.polaris_crm_path).expanduser()),
     )
     tool_registry.replace_skill_tools(*skill_registry.get_all_tools())
 

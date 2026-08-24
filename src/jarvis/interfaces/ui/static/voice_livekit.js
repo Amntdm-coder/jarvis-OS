@@ -99,11 +99,30 @@ class JarvisLiveKitClient {
         audioEl.dataset.livekit = "1";
         audioEl.autoplay = true;
         document.body.appendChild(audioEl);
+        // Safari (et parfois Chrome) bloque le autoplay si le contexte de geste
+        // utilisateur du clic sur le micro est déjà "expiré" au moment où le track
+        // WebRTC arrive (négociation asynchrone) — audioEl reste alors en pause
+        // silencieuse, sans erreur visible. play() explicite + fallback ci-dessous.
+        audioEl.play().catch(() => {});
       }
     });
 
     this._room.on(RoomEvent.TrackUnsubscribed, (track) => {
       track.detach().forEach((el) => el.remove());
+    });
+
+    // Si le navigateur a bloqué la lecture audio, on prévient et on débloque
+    // au prochain clic (startAudio() doit être appelé depuis un vrai geste utilisateur).
+    this._room.on(RoomEvent.AudioPlaybackStatusChanged, () => {
+      if (this._room && !this._room.canPlaybackAudio) {
+        showVoiceStatus("Clique pour activer le son \u{1F50A}");
+        const unlock = () => {
+          this._room?.startAudio();
+          showVoiceStatus("");
+          document.removeEventListener("click", unlock);
+        };
+        document.addEventListener("click", unlock, { once: true });
+      }
     });
 
     this._room.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {

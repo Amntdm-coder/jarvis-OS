@@ -568,9 +568,20 @@
     return null;
   }
 
+  const _CHAT_TIMEOUT_MS = 30000;
+
   async function sendChatMessage() {
-    if (_chatSending) return;
     const input = document.getElementById("hcw-input");
+    if (_chatSending) {
+      // Un envoi est déjà en cours — le silence total ici était le bug d'origine :
+      // le message tapé disparaissait sans aucun retour. On prévient explicitement.
+      if (input) {
+        const prevPlaceholder = input.placeholder;
+        input.placeholder = "Réponse précédente encore en cours…";
+        setTimeout(() => { input.placeholder = prevPlaceholder; }, 2000);
+      }
+      return;
+    }
     const sendBtn = document.getElementById("hcw-send");
     const text = (input?.value || "").trim();
     if (!text) return;
@@ -584,12 +595,16 @@
     const streamTarget = appendChatMsg("assistant", "", true);
     setOrbState("thinking");
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), _CHAT_TIMEOUT_MS);
+
     try {
       const sessionId = localStorage.getItem("jarvis_voice_session") || null;
       const resp = await fetch("/api/voice/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(J.authHeaders ? J.authHeaders() : {}) },
         body: JSON.stringify({ message: text, session_id: sessionId }),
+        signal: controller.signal,
       });
       const returnedSid = resp.headers.get("x-session-id");
       if (returnedSid) localStorage.setItem("jarvis_voice_session", returnedSid);
@@ -604,6 +619,7 @@
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
+        clearTimeout(timeoutId);
         full += decoder.decode(value, { stream: true });
         if (streamTarget) {
           streamTarget.textContent = full;
@@ -617,8 +633,13 @@
         countEl.textContent = (cur + 2) + " msg";
       }
     } catch (err) {
-      if (streamTarget) streamTarget.textContent = "Erreur de communication.";
+      if (streamTarget) {
+        streamTarget.textContent = err.name === "AbortError"
+          ? "Pas de réponse du serveur après 30s — réessaie."
+          : "Erreur de communication.";
+      }
     } finally {
+      clearTimeout(timeoutId);
       _chatSending = false;
       if (sendBtn) sendBtn.disabled = false;
       setTimeout(() => setOrbState("idle"), 1200);

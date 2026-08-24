@@ -444,53 +444,61 @@ class WorkerAgent:
             )
             return
 
-        step.status = StepStatus.RUNNING
-        step.started_at = datetime.now()
-        self._store.save_project(self._project)
-        await self._log("info", f"→ {step.title}", step_id=step.id)
-        self._push_update()
-
-        # ── PHASE 1 §4.5 — gate composite avant le step ───────────────────────
-        gate_decision = await self._gate_step(step)
-        if gate_decision == GateDecision.REFUSED:
-            step.status = StepStatus.FAILED
-            step.error = "Gate composite : REFUSED (catégorie NEVER ou budget hard_stop)"
-            await self._log("error", "Gate REFUSED — step bloqué", step_id=step.id)
+        try:
+            step.status = StepStatus.RUNNING
+            step.started_at = datetime.now()
             self._store.save_project(self._project)
+            await self._log("info", f"→ {step.title}", step_id=step.id)
             self._push_update()
-            return
 
-        # Approbation : par gate (APPROVAL/DRY_RUN) OU par flag legacy requires_approval (Q1=a).
-        gate_wants_approval = gate_decision in (GateDecision.APPROVAL, GateDecision.DRY_RUN)
-        if gate_wants_approval or step.requires_approval:
-            step.status = StepStatus.WAITING_APPROVAL
-            self._store.save_project(self._project)
-            self._push_update()
-            reason = "Gate composite" if gate_wants_approval else "plan : requires_approval"
-            await self._log(
-                "approval",
-                f"Approbation requise ({reason}) : {step.title}",
-                step_id=step.id,
-            )
-
-            approved = await self._approval_cb(self._project.id, step.id, step.description)
-
-            if not approved:
-                step.status = StepStatus.SKIPPED
-                step.output = "Refusée par l'utilisateur."
-                await self._log("info", f"Étape refusée : {step.title}", step_id=step.id)
+            # ── PHASE 1 §4.5 — gate composite avant le step ───────────────────
+            gate_decision = await self._gate_step(step)
+            if gate_decision == GateDecision.REFUSED:
+                step.status = StepStatus.FAILED
+                step.error = "Gate composite : REFUSED (catégorie NEVER ou budget hard_stop)"
+                await self._log("error", "Gate REFUSED — step bloqué", step_id=step.id)
                 self._store.save_project(self._project)
                 self._push_update()
                 return
 
-            step.status = StepStatus.RUNNING
+            # Approbation : par gate (APPROVAL/DRY_RUN) OU par flag legacy requires_approval (Q1=a).
+            gate_wants_approval = gate_decision in (GateDecision.APPROVAL, GateDecision.DRY_RUN)
+            if gate_wants_approval or step.requires_approval:
+                step.status = StepStatus.WAITING_APPROVAL
+                self._store.save_project(self._project)
+                self._push_update()
+                reason = "Gate composite" if gate_wants_approval else "plan : requires_approval"
+                await self._log(
+                    "approval",
+                    f"Approbation requise ({reason}) : {step.title}",
+                    step_id=step.id,
+                )
+
+                approved = await self._approval_cb(self._project.id, step.id, step.description)
+
+                if not approved:
+                    step.status = StepStatus.SKIPPED
+                    step.output = "Refusée par l'utilisateur."
+                    await self._log("info", f"Étape refusée : {step.title}", step_id=step.id)
+                    self._store.save_project(self._project)
+                    self._push_update()
+                    return
+
+                step.status = StepStatus.RUNNING
+                self._store.save_project(self._project)
+
+            # ── PHASE 1 §4.4 — exécution avec retry borné de la vérification ─
+            await self._execute_with_verification(step)
+
             self._store.save_project(self._project)
-
-        # ── PHASE 1 §4.4 — exécution avec retry borné de la vérification ─────
-        await self._execute_with_verification(step)
-
-        self._store.save_project(self._project)
-        self._push_update()
+            self._push_update()
+        finally:
+            # Le claim ne protège que l'exécution en cours : une fois le step
+            # dans un état terminal (DONE/FAILED/SKIPPED) ou en pause budget
+            # (déjà libéré par pause_for_budget, idempotent ici), il doit être
+            # libéré pour qu'une reprise puisse re-réclamer et re-vérifier
+            # cette étape au lieu de la sauter silencieusement.
+            self._store.release_step_claim(self._project.id, step.id)
 
     async def _execute_with_verification(self, step: Step) -> None:
         """Exécute le step puis le vérifie avec retry borné (CDC §4.4)."""

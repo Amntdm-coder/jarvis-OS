@@ -259,17 +259,23 @@ class Verifier:
         workspace_path: str,
         files_before: list[str],
     ) -> str:
-        """Renvoie le contenu (tronqué) des fichiers créés/modifiés depuis files_before.
+        """Renvoie le contenu (tronqué) des fichiers pertinents du workspace.
 
         Le grader sémantique a besoin du contenu réel — pas seulement de la liste — pour
         juger si le critère est atteint. Sans ça, il ne peut pas distinguer un artefact
         plausible d'un artefact réel.
+
+        NOTE : on inclut tous les fichiers texte actuels du workspace, pas seulement ceux
+        absents de `files_before`. `files_before` ne contient que des chemins (pas de
+        taille/hash), donc un fichier réécrit sur un chemin déjà existant (ex. une étape
+        de "relecture" qui corrige un fichier créé à une étape précédente) est indétectable
+        comme "modifié" avec ce seul signal — il était systématiquement exclu du prompt,
+        laissant le grader sans aucun contenu à évaluer. Les plafonds ci-dessous
+        (_MAX_FILES_INCLUDED / _MAX_CONTENT_CHARS) bornent déjà le coût.
         """
-        files_now = self._quality.list_all_files()
-        before_set = set(files_before)
-        new_or_modified = [f for f in files_now if f["path"] not in before_set]
+        new_or_modified = self._quality.list_all_files()
         if not new_or_modified:
-            return "(aucun fichier nouveau ou modifié)"
+            return "(workspace vide — aucun fichier à examiner)"
 
         # Limite raisonnable : fichiers de texte uniquement (skip binaires lourds).
         ws = Path(workspace_path).resolve()

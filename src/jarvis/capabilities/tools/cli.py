@@ -73,6 +73,11 @@ CLI_WHITELIST: frozenset[str] = frozenset(
 _INTERPRETERS_REQUIRE_APPROVAL: frozenset[str] = frozenset(
     {
         "osascript",  # AppleScript arbitraire = exécution de code
+        "python",  # -c <code arbitraire> = exécution de code
+        "python3",
+        "pip",  # install <pkg> = exécution de code (setup.py/build hooks)
+        "uv",  # uv pip install / uv run = idem
+        "git",  # hooks (post-checkout, etc.) déclenchables via clone/pull
     }
 )
 

@@ -155,18 +155,20 @@ class PresetExecutor:
             system = platform.system().lower()
             return {"status": "skipped", "message": f"Non supporté sur {system}"}
 
+        if not self._tools:
+            return {"status": "skipped", "message": "ToolRegistry non disponible"}
+
         logger.debug(f"CLI : {cmd[:80]}")
 
-        proc = await asyncio.create_subprocess_shell(
-            cmd,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-        )
-        stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=30)
+        # Route par execute_cli plutôt qu'un shell direct : hérite du même
+        # blocklist/whitelist/approbation/sandbox que toute commande CLI
+        # déclenchée par le LLM — un preset ne doit pas contourner cette
+        # gouvernance, même promu/généré automatiquement.
+        result = await self._tools.call("execute_cli", {"command": cmd})
 
-        if proc.returncode == 0:
-            return {"status": "done", "message": stdout.decode()[:200]}
-        return {"status": "failed", "message": stderr.decode()[:200]}
+        if not result.is_error:
+            return {"status": "done", "message": result.content[:200]}
+        return {"status": "failed", "message": result.content[:200]}
 
     async def _exec_spotify(self, step: PresetStep) -> dict:
         if not self._tools:
@@ -221,24 +223,45 @@ class PresetExecutor:
     async def _exec_notify(self, step: PresetStep) -> dict:
         cmd = step.get_command()
 
-        if not cmd:
-            system = platform.system().lower()
-            if system == "darwin":
-                title = step.title.replace('"', '\\"')
-                body = step.body.replace('"', '\\"')
-                cmd = f'osascript -e \'display notification "{body}" with title "{title}"' + "'"
-            elif system == "windows":
-                cmd = (
-                    f'powershell -c "Add-Type -AssemblyName System.Windows.Forms; '
-                    f"[System.Windows.Forms.MessageBox]::Show('{step.body}','{step.title}')\""
-                )
-            else:
-                return {"status": "skipped", "message": "Notifications non supportées sur Linux"}
+        if cmd:
+            # Commande custom fournie par le preset : même gouvernance qu'un
+            # step 'cli' (blocklist/whitelist/approbation/sandbox), pas de shell nu.
+            if not self._tools:
+                return {"status": "skipped", "message": "ToolRegistry non disponible"}
+            result = await self._tools.call("execute_cli", {"command": cmd})
+            if not result.is_error:
+                return {"status": "done", "message": result.content[:200]}
+            return {"status": "failed", "message": result.content[:200]}
 
-        proc = await asyncio.create_subprocess_shell(
-            cmd,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-        )
+        system = platform.system().lower()
+        if system == "darwin":
+            # create_subprocess_exec (pas de shell) : title/body n'ont besoin
+            # d'échapper que ce que l'analyseur AppleScript lui-même interprète
+            # dans un literal entre guillemets doubles — pas de quoting shell à gérer.
+            title = step.title.replace("\\", "\\\\").replace('"', '\\"')
+            body = step.body.replace("\\", "\\\\").replace('"', '\\"')
+            script = f'display notification "{body}" with title "{title}"'
+            proc = await asyncio.create_subprocess_exec(
+                "osascript", "-e", script,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+        elif system == "windows":
+            # PowerShell interprète son propre argument -Command : échapper les
+            # guillemets simples (doublés) qui délimitent les literals string.
+            title = step.title.replace("'", "''")
+            body = step.body.replace("'", "''")
+            ps_cmd = (
+                "Add-Type -AssemblyName System.Windows.Forms; "
+                f"[System.Windows.Forms.MessageBox]::Show('{body}','{title}')"
+            )
+            proc = await asyncio.create_subprocess_exec(
+                "powershell", "-NoProfile", "-Command", ps_cmd,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+        else:
+            return {"status": "skipped", "message": "Notifications non supportées sur Linux"}
+
         await asyncio.wait_for(proc.communicate(), timeout=10)
         return {"status": "done", "message": f"Notification : {step.title}"}

@@ -147,14 +147,10 @@ class Verifier:
     ) -> VerificationResult:
         """Appel LLM strict-sceptique. En cas de doute → verified=false.
 
-        Le prompt inclut le CONTENU des fichiers nouveaux/modifiés depuis files_before
-        (tronqué) pour permettre une vraie évaluation, pas un jugement sur la simple
-        liste de fichiers.
+        Le prompt inclut le CONTENU (tronqué) des fichiers texte du workspace pour
+        permettre une vraie évaluation, pas un jugement sur la simple liste de fichiers.
         """
-        new_files_block = self._new_files_with_content(
-            project.workspace_path,
-            files_before or [],
-        )
+        new_files_block = self._new_files_with_content(project.workspace_path)
         prompt = (
             f"## Mission globale\n{project.mission}\n\n"
             f"## Étape à évaluer\n"
@@ -254,24 +250,20 @@ class Verifier:
             lines.append(f"... +{len(files) - 20} autres fichiers")
         return "\n".join(lines)
 
-    def _new_files_with_content(
-        self,
-        workspace_path: str,
-        files_before: list[str],
-    ) -> str:
-        """Renvoie le contenu (tronqué) des fichiers pertinents du workspace.
+    def _new_files_with_content(self, workspace_path: str) -> str:
+        """Renvoie le contenu (tronqué) des fichiers texte du workspace.
 
         Le grader sémantique a besoin du contenu réel — pas seulement de la liste — pour
         juger si le critère est atteint. Sans ça, il ne peut pas distinguer un artefact
         plausible d'un artefact réel.
 
-        NOTE : on inclut tous les fichiers texte actuels du workspace, pas seulement ceux
-        absents de `files_before`. `files_before` ne contient que des chemins (pas de
-        taille/hash), donc un fichier réécrit sur un chemin déjà existant (ex. une étape
-        de "relecture" qui corrige un fichier créé à une étape précédente) est indétectable
-        comme "modifié" avec ce seul signal — il était systématiquement exclu du prompt,
-        laissant le grader sans aucun contenu à évaluer. Les plafonds ci-dessous
-        (_MAX_FILES_INCLUDED / _MAX_CONTENT_CHARS) bornent déjà le coût.
+        On inclut tous les fichiers texte actuels du workspace plutôt que de filtrer sur
+        une liste `files_before` : un fichier réécrit sur un chemin déjà existant (ex. une
+        étape de "relecture" qui corrige un fichier créé à une étape précédente) n'est pas
+        détectable comme "modifié" à partir d'une simple liste de chemins (pas de
+        taille/hash) — il était donc systématiquement exclu du prompt, laissant le grader
+        sans aucun contenu à évaluer. Les plafonds ci-dessous (_MAX_FILES_INCLUDED /
+        _MAX_CONTENT_CHARS) bornent déjà le coût.
         """
         new_or_modified = self._quality.list_all_files()
         if not new_or_modified:

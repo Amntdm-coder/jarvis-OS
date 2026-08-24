@@ -4,7 +4,10 @@
 
 from __future__ import annotations
 
+import asyncio
+import ipaddress
 import re
+import socket
 from urllib.parse import urljoin, urlparse
 
 import httpx
@@ -16,8 +19,12 @@ from jarvis.kernel.error_collector import collector  # jrv: autofix
 _TIMEOUT = 20.0
 _MAX_TEXT_LEN = 8000  # chars max retournés au LLM
 _MAX_LINKS = 25
+_MAX_REDIRECTS = 5
 
-# Hôtes internes/locaux bloqués — jamais d'accès au réseau interne
+# Hôtes internes/locaux bloqués — jamais d'accès au réseau interne.
+# Filtre rapide sur le nom tel qu'écrit ; le contrôle qui fait foi est la
+# résolution DNS + validation de l'IP dans _validate_url (couvre le DNS
+# rebinding et les encodages IP alternatifs que cette regex ne voit pas).
 _BLOCKED_HOST_RE = re.compile(
     r"^("
     r"localhost"
@@ -26,6 +33,7 @@ _BLOCKED_HOST_RE = re.compile(
     r"|10\.\d{1,3}\.\d{1,3}\.\d{1,3}"
     r"|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}"
     r"|192\.168\.\d{1,3}\.\d{1,3}"
+    r"|169\.254\.\d{1,3}\.\d{1,3}"  # link-local / métadonnées cloud (169.254.169.254)
     r"|::1"
     r"|.*\.local"
     r")$",
@@ -40,8 +48,29 @@ _HEADERS = {
 }
 
 
-def _validate_url(url: str) -> str | None:
-    """Retourne un message d'erreur si l'URL est invalide ou bloquée, None sinon."""
+def _is_blocked_ip(ip_str: str) -> bool:
+    try:
+        ip = ipaddress.ip_address(ip_str)
+    except ValueError:
+        return True  # IP non parsable : refus prudent
+    return (
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_reserved
+        or ip.is_multicast
+        or ip.is_unspecified
+    )
+
+
+async def _validate_url(url: str) -> str | None:
+    """Retourne un message d'erreur si l'URL est invalide ou bloquée, None sinon.
+
+    Résout l'hôte en IP et valide l'IP elle-même (pas seulement le nom écrit
+    dans l'URL) : un hôte public dont le DNS répond une IP privée (DNS
+    rebinding), ou une IP encodée différemment, passerait sinon la seule
+    regex sur le hostname.
+    """
     try:
         parsed = urlparse(url)
     except Exception:
@@ -53,6 +82,13 @@ def _validate_url(url: str) -> str | None:
     if not host:
         return "URL sans hôte."
     if _BLOCKED_HOST_RE.match(host):
+        return "Accès aux ressources locales/internes interdit par sécurité."
+
+    try:
+        infos = await asyncio.get_running_loop().getaddrinfo(host, None)
+    except socket.gaierror:
+        return "Résolution DNS impossible pour cet hôte."
+    if any(_is_blocked_ip(info[4][0]) for info in infos):
         return "Accès aux ressources locales/internes interdit par sécurité."
     return None
 
@@ -111,7 +147,7 @@ class BrowserTool(Tool):
             return await self._search(query)
 
         if action in ("get_text", "get_links"):
-            err = _validate_url(url)
+            err = await _validate_url(url)
             if err:
                 return ToolResult(content=err, is_error=True)
             if action == "get_text":
@@ -123,16 +159,36 @@ class BrowserTool(Tool):
     # ── Internals ─────────────────────────────────────────────────────────────
 
     async def _fetch_html(self, url: str) -> tuple[str, str | None]:
-        """Retourne (html, erreur_ou_None)."""
+        """Retourne (html, erreur_ou_None).
+
+        Suit les redirections manuellement (follow_redirects=False) et revalide
+        l'hôte/l'IP cible à chaque saut : avec follow_redirects=True, seule l'URL
+        initiale passait par _validate_url — une redirection vers une ressource
+        interne (ou les métadonnées cloud) contournait donc le contrôle SSRF.
+        """
         try:
             async with httpx.AsyncClient(
                 timeout=_TIMEOUT,
-                follow_redirects=True,
+                follow_redirects=False,
                 headers=_HEADERS,
             ) as client:
-                r = await client.get(url)
-                r.raise_for_status()
-                return r.text, None
+                current_url = url
+                for _ in range(_MAX_REDIRECTS + 1):
+                    r = await client.get(current_url)
+                    if r.is_redirect:
+                        next_url = urljoin(current_url, r.headers.get("location", ""))
+                        err = await _validate_url(next_url)
+                        if err:
+                            collector.error("JRV-TOL-001", "JRV-TOL-001")
+                            return (
+                                "",
+                                f"Redirection bloquée vers une ressource interdite : {next_url}",
+                            )
+                        current_url = next_url
+                        continue
+                    r.raise_for_status()
+                    return r.text, None
+                return "", f"Trop de redirections (> {_MAX_REDIRECTS}) pour {url}."
         except httpx.TimeoutException:
             collector.error("JRV-TOL-001", "JRV-TOL-001")
             return "", f"Timeout ({_TIMEOUT}s) pour {url}."

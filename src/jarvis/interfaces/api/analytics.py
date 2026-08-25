@@ -69,6 +69,7 @@ async def get_jarvis_stats(days: int = 30) -> dict:
     conso_dir = MEMORY_DATA_DIR / "conso"
     total_tokens = 0
     total_cost = 0.0
+    total_calls = 0
     tool_calls: dict[str, int] = {}
 
     if conso_dir.exists():
@@ -87,6 +88,7 @@ async def get_jarvis_stats(days: int = 30) -> dict:
                     entry = json.loads(line)
                     total_tokens += entry.get("input_tokens", 0) + entry.get("output_tokens", 0)
                     total_cost += entry.get("cost_usd", 0.0)
+                    total_calls += 1
                     tool = entry.get("model", "")
                     if tool:
                         tool_calls[tool] = tool_calls.get(tool, 0) + 1
@@ -102,6 +104,7 @@ async def get_jarvis_stats(days: int = 30) -> dict:
         "missions": mission_count,
         "total_tokens": total_tokens,
         "total_cost_usd": round(total_cost, 4),
+        "total_calls": total_calls,
         "top_model": top_model,
     }
 

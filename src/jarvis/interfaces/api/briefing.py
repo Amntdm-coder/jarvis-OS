@@ -98,7 +98,12 @@ def _youtube_line(yt: object) -> str:
     if yt is None:
         return ""
     name = yt.handle or "ta chaîne"  # type: ignore[attr-defined]
-    line = f"Ta chaîne {name} : {yt.subscribers} abonnés."  # type: ignore[attr-defined]
+    line = f"Ta chaîne {name} : {yt.subscribers} abonnés"  # type: ignore[attr-defined]
+    delta = yt.subscribers_delta_7d  # type: ignore[attr-defined]
+    if delta is not None:
+        sign = "+" if delta >= 0 else ""
+        line += f" ({sign}{delta} cette semaine)"
+    line += "."
     if yt.last_video_title:  # type: ignore[attr-defined]
         line += (
             f" Dernière vidéo, « {yt.last_video_title} », "  # type: ignore[attr-defined]

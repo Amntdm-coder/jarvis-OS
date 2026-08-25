@@ -1006,7 +1006,7 @@
       const kpiGrid = el("div", { class: "kpi-strip" });
       const kpis = [
         { lbl: "Requêtes 30j", val: jarvisData.total_calls||0, unit: "" },
-        { lbl: "Coût 30j",     val: jarvisData.total_cost ? "$"+jarvisData.total_cost.toFixed(2) : "—", unit: "" },
+        { lbl: "Coût 30j",     val: jarvisData.total_cost_usd ? "$"+jarvisData.total_cost_usd.toFixed(2) : "—", unit: "" },
         { lbl: "Tokens",       val: jarvisData.total_tokens||0, unit: "" },
       ];
       kpis.forEach(k => {

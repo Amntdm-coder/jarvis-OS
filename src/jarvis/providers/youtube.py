@@ -11,19 +11,26 @@ simple consommé par le builder de preset.
 
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass
+from datetime import date, timedelta
 
 import httpx
 from loguru import logger
 
 from jarvis.kernel.error_collector import collector  # jrv: autofix
+from jarvis.kernel.paths import MEMORY_DATA_DIR
 
 _API = "https://www.googleapis.com/youtube/v3"
 
-# Snapshot quotidien (delta hebdo "+47 cette semaine") : la Data API ne donne pas
-# l'évolution. TODO v2 — écrire data/youtube_snapshot.json chaque jour et comparer,
-# ou passer par l'API Analytics (OAuth). v1 : abonnés courants + vues dernière vidéo.
+# Delta hebdo ("+47 cette semaine") : la Data API v3 ne donne pas l'évolution
+# (il faudrait l'API Analytics, qui exige OAuth plutôt qu'une simple clé). On
+# le reconstruit nous-mêmes en écrivant un snapshot quotidien local et en
+# diffant contre l'entrée la plus proche d'il y a 7 jours — cf.
+# _record_snapshot_and_get_weekly_delta.
+_SNAPSHOT_FILE = MEMORY_DATA_DIR / "youtube_snapshot.json"
+_SNAPSHOT_RETENTION_DAYS = 35
 
 
 @dataclass
@@ -35,6 +42,43 @@ class YouTubeSnapshot:
     last_video_title: str
     last_video_views: int
     last_video_url: str
+    subscribers_delta_7d: int | None = None
+
+
+def _record_snapshot_and_get_weekly_delta(subscribers: int) -> int | None:
+    """Persiste le nombre d'abonnés du jour et retourne le delta vs. ~7 jours avant.
+
+    None si aucun point d'il y a 7 jours ou plus n'est disponible (première
+    semaine d'utilisation, ou fichier illisible/absent).
+    """
+    today = date.today().isoformat()
+    history: list[dict] = []
+    if _SNAPSHOT_FILE.exists():
+        try:
+            history = json.loads(_SNAPSHOT_FILE.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as e:
+            collector.warning("JRV-ENG-000", "JRV-ENG-000", cause=e)
+            history = []
+
+    history = [h for h in history if h.get("date") != today]
+    history.append({"date": today, "subscribers": subscribers})
+    cutoff = (date.today() - timedelta(days=_SNAPSHOT_RETENTION_DAYS)).isoformat()
+    history = sorted(
+        (h for h in history if h.get("date", "") >= cutoff), key=lambda h: h["date"]
+    )
+
+    try:
+        _SNAPSHOT_FILE.parent.mkdir(parents=True, exist_ok=True)
+        _SNAPSHOT_FILE.write_text(json.dumps(history, indent=2), encoding="utf-8")
+    except OSError as e:
+        collector.warning("JRV-ENG-000", "JRV-ENG-000", cause=e)
+
+    target_date = (date.today() - timedelta(days=7)).isoformat()
+    candidates = [h for h in history if h["date"] <= target_date]
+    if not candidates:
+        return None
+    week_ago = max(candidates, key=lambda h: h["date"])
+    return subscribers - week_ago["subscribers"]
 
 
 async def get_youtube_snapshot() -> YouTubeSnapshot | None:
@@ -95,14 +139,18 @@ async def get_youtube_snapshot() -> YouTubeSnapshot | None:
                     last_title = vitems[0]["snippet"]["title"]
                     last_views = int(vitems[0]["statistics"].get("viewCount", 0))
 
+            subscribers = int(stats.get("subscriberCount", 0))
+            delta_7d = _record_snapshot_and_get_weekly_delta(subscribers)
+
             return YouTubeSnapshot(
                 handle=handle,
-                subscribers=int(stats.get("subscriberCount", 0)),
+                subscribers=subscribers,
                 total_views=int(stats.get("viewCount", 0)),
                 video_count=int(stats.get("videoCount", 0)),
                 last_video_title=last_title,
                 last_video_views=last_views,
                 last_video_url=last_url,
+                subscribers_delta_7d=delta_7d,
             )
     except Exception as e:
         collector.error("JRV-ENG-000", "JRV-ENG-000", cause=e)

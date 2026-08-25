@@ -112,7 +112,11 @@ class DiscordChannel(ChannelAdapter):
         """Envoie la réponse dans le canal d'origine (ou en DM si channel_id absent)."""
         if self._client is None:
             return
-        text = reply[:1990] + "\n\n_[réponse tronquée]_" if len(reply) > 2000 else reply
+        # Limite dure de l'API Discord : 2000 caractères par message (erreur
+        # 400 sinon). Le suffixe fait partie du texte envoyé, donc il doit
+        # être compté dans la limite, pas ajouté après troncature à 1990.
+        suffix = "\n\n_[réponse tronquée]_"
+        text = reply[: 2000 - len(suffix)] + suffix if len(reply) > 2000 else reply
         try:
             if target.channel_id:
                 channel = self._client.get_channel(int(target.channel_id))  # type: ignore[union-attr]

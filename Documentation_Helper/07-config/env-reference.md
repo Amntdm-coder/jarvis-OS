@@ -146,7 +146,7 @@ Full `.env.example` grouped by section. Never commit real `.env`.
 - `YOUTUBE_API_KEY`
 - `YOUTUBE_CHANNEL_ID`
 
-## Briefing post-wakeup (macOS local : ouvre des fenêtres Safari)
+## Briefing post-wakeup (macOS local : ouvre des fenêtres Brave)
 
 - `BRIEFING_ENABLED`
 - `BRIEFING_PRESET`

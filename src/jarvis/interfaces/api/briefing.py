@@ -2,9 +2,9 @@
 # This file is part of Jarvis OS, licensed under the GNU AGPL-3.0-or-later.
 # See the LICENSE file or <https://www.gnu.org/licenses/agpl-3.0.html>.
 
-"""briefing.py — Preset de briefing post-wakeup : ouverture Safari + récap data.
+"""briefing.py — Preset de briefing post-wakeup : ouverture Brave + récap data.
 
-Backend = builder (résout YouTube/Notion en segments) + action (ouverture Safari).
+Backend = builder (résout YouTube/Notion en segments) + action (ouverture Brave).
 Aucune orchestration temporelle ici : le timing/séquencement vit dans le runner
 frontend (briefing.js). Les presets sont déclaratifs (registre _PRESETS).
 """
@@ -31,15 +31,16 @@ def _briefing_enabled() -> bool:
     return os.getenv("BRIEFING_ENABLED", "false").lower() == "true"
 
 
-# ── Action desktop : ouvrir une fenêtre Safari positionnée ───────────────────
+# ── Action desktop : ouvrir une fenêtre Brave positionnée ────────────────────
 # L'URL et les bounds sont passés en ARGV à osascript (on run argv), jamais
 # interpolés dans la source AppleScript -> aucune injection possible.
-_SAFARI_SCRIPT = """
+_BRAVE_SCRIPT = """
 on run argv
     set theURL to item 1 of argv
-    tell application "Safari"
+    tell application "Brave Browser"
         activate
-        make new document with properties {URL:theURL}
+        make new window
+        set URL of active tab of front window to theURL
     end tell
     if (count of argv) is 5 then
         delay 0.35
@@ -47,7 +48,7 @@ on run argv
         set y to (item 3 of argv) as integer
         set w to (item 4 of argv) as integer
         set h to (item 5 of argv) as integer
-        tell application "System Events" to tell application process "Safari"
+        tell application "System Events" to tell application process "Brave Browser"
             set position of front window to {x, y}
             set size of front window to {w, h}
         end tell
@@ -56,8 +57,8 @@ end run
 """
 
 
-async def open_safari_window(url: str, bounds: list[int] | None) -> bool:
-    """Ouvre une fenêtre Safari sur `url`, positionnée selon `bounds` [x,y,w,h].
+async def open_browser_window(url: str, bounds: list[int] | None) -> bool:
+    """Ouvre une fenêtre Brave sur `url`, positionnée selon `bounds` [x,y,w,h].
 
     No-op + warning hors macOS (le backend doit tourner en local sur le Mac filmé).
     Le positionnement exige les permissions Automatisation + Accessibilité.
@@ -69,7 +70,7 @@ async def open_safari_window(url: str, bounds: list[int] | None) -> bool:
         logger.warning("[briefing] URL refusée (schéma) : {}", url)
         return False
 
-    args = ["osascript", "-e", _SAFARI_SCRIPT, url]
+    args = ["osascript", "-e", _BRAVE_SCRIPT, url]
     if bounds and len(bounds) == 4:
         args += [str(int(b)) for b in bounds]
 
@@ -86,7 +87,7 @@ async def open_safari_window(url: str, bounds: list[int] | None) -> bool:
         return True
     except Exception as e:
         collector.error("JRV-API-001", "JRV-API-001", cause=e)
-        logger.warning("[briefing] open_safari_window: {}", e)
+        logger.warning("[briefing] open_browser_window: {}", e)
         return False
 
 
@@ -184,7 +185,7 @@ class OpenUrlBody(BaseModel):
 
 @router.post("/api/briefing/open-url")
 async def briefing_open_url(body: OpenUrlBody) -> dict:
-    ok = await open_safari_window(body.url, body.bounds)
+    ok = await open_browser_window(body.url, body.bounds)
     return {"ok": ok}
 
 

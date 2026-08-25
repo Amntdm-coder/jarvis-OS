@@ -2,7 +2,7 @@
 
 - **Layer:** L3
 - **Path:** `src/jarvis/interfaces/api/briefing.py`
-- **Purpose:** briefing.py — Preset de briefing post-wakeup : ouverture Safari + récap data.
+- **Purpose:** briefing.py — Preset de briefing post-wakeup : ouverture Brave + récap data.
 - **Key symbols:** Classes: `OpenUrlBody`; Functions: `_briefing_enabled`, `_youtube_line`
 - **Depends on:** See imports in source file (layer rules enforced by import-linter).
 - **Used by:** See `maps/file-to-doc.yaml` reverse lookup or ripgrep callers.
@@ -24,4 +24,4 @@
 - [env-reference](../../07-config/env-reference.md)
 - [run-flow](../../01-entry-points/run-flow.md)
 
-- **Last reviewed:** 2026-08-15 (jarvis-os @ local)
+- **Last reviewed:** 2026-08-25 (jarvis-os @ local)

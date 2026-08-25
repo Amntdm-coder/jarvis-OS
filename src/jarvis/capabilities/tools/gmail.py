@@ -24,7 +24,6 @@ _GMAIL_BASE = "https://gmail.googleapis.com/gmail/v1/users/me"
 try:
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
-    from google_auth_oauthlib.flow import InstalledAppFlow
 
     _HAS_GOOGLE = True
 except ImportError:
@@ -45,10 +44,16 @@ def _load_gmail_creds(credentials_path: Path, token_path: Path) -> Credentials:
         if creds and creds.expired and creds.refresh_token:
             creds.refresh(Request())
         else:
-            if not credentials_path.exists():
-                raise FileNotFoundError(f"Credentials Google manquants : {credentials_path}.")
-            flow = InstalledAppFlow.from_client_secrets_file(str(credentials_path), _SCOPES)
-            creds = flow.run_local_server(port=0)
+            # Pas de flow interactif ici (InstalledAppFlow.run_local_server ouvrirait
+            # un navigateur depuis un appel outil/tâche de fond sur un port aléatoire
+            # que le client OAuth "Web application" ne peut jamais autoriser à l'avance
+            # -> échec systématique). La seule connexion valide passe par le flow web
+            # du dashboard (/api/google/auth/gmail), qui utilise un port fixe déjà
+            # enregistré côté Google Cloud Console.
+            raise FileNotFoundError(
+                "Gmail non connecté — connecte-le depuis le dashboard "
+                "Jarvis (bouton « Connecter Gmail »)."
+            )
         token_path.write_text(creds.to_json())
 
     return creds

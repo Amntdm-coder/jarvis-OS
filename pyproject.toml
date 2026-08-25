@@ -14,7 +14,7 @@ dependencies = [
     # Épinglé explicitement : versions <1.3.1 vulnérables (CVE-2026-54283 DoS,
     # CVE-2026-48710 authz bypass) — fastapi ne force pas ce plancher lui-même.
     "starlette>=1.3.1",
-    "python-multipart>=0.0.9",
+    "python-multipart>=0.0.32",
     "uvicorn[standard]>=0.32.0",
     # Config
     "pydantic>=2.9.0",

@@ -107,6 +107,7 @@ async def get_settings_endpoint() -> dict:
             "docker_memory_limit": _ev("DOCKER_MEMORY_LIMIT", "docker_memory_limit"),
             "docker_cpu_limit": _ev("DOCKER_CPU_LIMIT", "docker_cpu_limit"),
             "docker_timeout_seconds": _ev("DOCKER_TIMEOUT_SECONDS", "docker_timeout_seconds"),
+            "docker_skill_lab_image": _ev("DOCKER_SKILL_LAB_IMAGE", "docker_skill_lab_image"),
         },
         "proactive": {
             "home_city": _ev("HOME_CITY", "home_city"),

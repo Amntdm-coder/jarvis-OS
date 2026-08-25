@@ -419,6 +419,16 @@ class Settings(BaseSettings):
         default=300,
         description="Timeout max par step Docker en secondes.",
     )
+    docker_skill_lab_image: str = Field(
+        default="jarvis-skill-lab:latest",
+        description=(
+            "Image Docker pour le test sandbox SkillLab (build: "
+            "docker/skill-lab.Dockerfile). Séparée de docker_base_image (utilisée "
+            "par le worker de mission générique) car elle embarque PyYAML "
+            "nativement Linux au lieu de monter le .venv de l'hôte, qui casse sur "
+            "macOS (binaires Mach-O incompatibles avec le conteneur Linux)."
+        ),
+    )
 
     # ── Imprimante 3D (BambuLab) ──────────────────────────────
     printer_ip: str = Field(

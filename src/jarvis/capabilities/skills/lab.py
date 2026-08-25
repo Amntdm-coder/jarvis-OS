@@ -449,17 +449,30 @@ class SkillLab:
             )
             return await self._run_direct_test(cand_dir)
 
+        # Vérifie que l'image dédiée SkillLab est buildée (docker/skill-lab.Dockerfile)
+        inspect = await asyncio.create_subprocess_exec(
+            "docker",
+            "image",
+            "inspect",
+            settings.docker_skill_lab_image,
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        await inspect.communicate()
+        if inspect.returncode != 0:
+            logger.warning(
+                "SkillLab: image absente, fallback test direct "
+                f"(build: docker build -t {settings.docker_skill_lab_image} "
+                "-f docker/skill-lab.Dockerfile .)",
+                image=settings.docker_skill_lab_image,
+                cand_dir=str(cand_dir),
+            )
+            return await self._run_direct_test(cand_dir)
+
         # Container ad-hoc : workspace tmpfs + candidate montée RO + source jarvis montée RO
         container_name = f"jarvis-skill-lab-{uuid.uuid4().hex[:8]}"
         cand_abs = cand_dir.resolve()
         jarvis_root = PROJECT_ROOT / "src"
-        venv_site_packages = (
-            PROJECT_ROOT
-            / ".venv"
-            / "lib"
-            / f"python{sys.version_info.major}.{sys.version_info.minor}"
-            / "site-packages"
-        )
 
         # Crée le script de test dans un tmpdir local et le mount aussi
         script_path = cand_abs / "_skill_sandbox_test.py"
@@ -487,11 +500,14 @@ class SkillLab:
                 f"{cand_abs}:/workspace/candidate:ro",
                 "-v",
                 f"{jarvis_root}:/jarvis_src:ro",
+                # jarvis.kernel.paths résout PROJECT_ROOT en remontant depuis
+                # ce fichier jusqu'au premier parent contenant pyproject.toml ;
+                # sans ce mount à la racine du conteneur, la résolution échoue.
                 "-v",
-                f"{venv_site_packages}:/jarvis_deps:ro",
+                f"{PROJECT_ROOT / 'pyproject.toml'}:/pyproject.toml:ro",
                 "-w",
                 "/workspace",
-                settings.docker_base_image,
+                settings.docker_skill_lab_image,
                 "python",
                 "/workspace/candidate/_skill_sandbox_test.py",
             ]

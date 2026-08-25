@@ -78,6 +78,7 @@ _SETTINGS_FIELD_MAP: dict[str, str] = {
     "DOCKER_MEMORY_LIMIT": "docker_memory_limit",
     "DOCKER_CPU_LIMIT": "docker_cpu_limit",
     "DOCKER_TIMEOUT_SECONDS": "docker_timeout_seconds",
+    "DOCKER_SKILL_LAB_IMAGE": "docker_skill_lab_image",
     "VISION_OBJECT_DETECTION": "vision_object_detection",
     "VISION_WEBCAM_INDEX": "vision_webcam_index",
     "VISION_YOLO_CONFIDENCE": "vision_yolo_confidence",

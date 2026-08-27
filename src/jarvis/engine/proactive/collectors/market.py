@@ -20,6 +20,7 @@ from jarvis.capabilities.tools.market_futures import _LABELS, _SYMBOLS, fetch_qu
 from jarvis.engine.proactive.collectors.base import CollectorBase
 from jarvis.engine.proactive.schemas import ContextItem, ItemType, Priority
 from jarvis.kernel.connectivity import is_offline_mode
+from jarvis.kernel.error_collector import collector
 
 _SIGNIFICANT_MOVE_PCT = 1.0  # % vs clôture précédente
 _NEAR_LEVEL_PCT = 0.3  # proximité au range 1 mois
@@ -41,7 +42,9 @@ class MarketCollector(CollectorBase):
             try:
                 data = await asyncio.to_thread(fetch_quote_data, instrument)
             except Exception as e:
-                logger.warning(f"MarketCollector: {instrument} indisponible ({e})")
+                collector.warning(
+                    "JRV-PRO-001", f"MarketCollector: {instrument} indisponible", cause=e
+                )
                 continue
 
             alerts: list[str] = []

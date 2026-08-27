@@ -319,7 +319,9 @@ def prewarm(proc: object) -> None:
     # ce coût au premier clic micro.
     proc.userdata["vad"] = silero.VAD.load(  # type: ignore[attr-defined]
         min_speech_duration=0.05,
-        min_silence_duration=0.4,
+        # 0.6s au lieu de 0.4s : évite de couper la phrase sur une pause naturelle
+        # (virgule, hésitation), ce qui envoyait des fragments incomplets au STT.
+        min_silence_duration=0.6,
         activation_threshold=0.5,
     )
     logger.info("=" * 40)
@@ -530,7 +532,7 @@ async def entrypoint(ctx: object) -> None:
     tools = userdata.get("tools") or _build_voice_tools()
     vad = userdata.get("vad") or silero.VAD.load(
         min_speech_duration=0.05,
-        min_silence_duration=0.4,
+        min_silence_duration=0.6,
         activation_threshold=0.5,
     )
 
@@ -574,7 +576,7 @@ def main() -> None:
             entrypoint_fnc=entrypoint,
             prewarm_fnc=prewarm,
             agent_name="jarvis",
-            initialize_process_timeout=30.0,  # 10s par défaut, trop court si réseau lent
+            initialize_process_timeout=60.0,  # 10s par défaut ; 30s encore trop court sous pression mémoire (swap)
             max_retry=32,
             # Garde 1 process Python pré-chauffé (skills/tools/VAD déjà chargés)
             # pour que le clic micro ne paie pas un cold start de 5-7s.

@@ -50,6 +50,8 @@ _TOOL_ACCESS_LEVEL: dict[str, AccessLevel] = {
     "create_directory": AccessLevel.WRITE_LOCAL,
     "execute_cli": AccessLevel.EXECUTE_CODE,
     "fusion_360": AccessLevel.WRITE_LOCAL,
+    "browser": AccessLevel.NETWORK,
+    "market_futures": AccessLevel.NETWORK,
 }
 _TOOL_CATEGORY: dict[str, str] = {
     "read_file": "agent_mission",
@@ -58,6 +60,8 @@ _TOOL_CATEGORY: dict[str, str] = {
     "create_directory": "agent_mission",
     "execute_cli": "agent_mission",
     "fusion_360": "agent_mission",
+    "browser": "web_search",
+    "market_futures": "market_futures",
 }
 
 _QUALITY_RULES_PATH = PROMPTS_DIR / "worker_system.md"
@@ -91,6 +95,12 @@ Outils disponibles :
   Cut (CutFeatureOperation) : "Aucun corps cible" = sketch sur mauvais plan ou
     participantBodies absent. Sketch sur une face du body, pas xYConstructionPlane.
     inp.participantBodies = ObjectCollection contenant le body cible — OBLIGATOIRE.
+- browser(action, url?, query?) : recherche web / lecture de page (HTML statique
+  uniquement, pas de rendu JavaScript — les sites JS-heavy comme TradingView échouent)
+  - action="search", query="..." : recherche DuckDuckGo
+  - action="get_text" / action="get_links", url="..." : lire une page
+- market_futures(instrument) : cotation live ES/NQ/GC (S&P 500, Nasdaq 100, Or)
+  Ces deux outils déclenchent une demande d'approbation utilisateur (accès réseau).
 
 Règles absolues :
 - Exécute UNIQUEMENT l'étape demandée
@@ -208,6 +218,52 @@ _WORKER_TOOLS: list[dict] = [
                 },
             },
             "required": ["action"],
+        },
+    },
+    {
+        "name": "browser",
+        "description": (
+            "Navigue sur le web pour extraire du contenu ou faire une recherche "
+            "(sites HTML statiques uniquement, pas de rendu JavaScript). "
+            "Actions : 'get_text', 'get_links', 'search' (DuckDuckGo)."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": ["get_text", "get_links", "search"],
+                    "description": "Action à effectuer.",
+                },
+                "url": {
+                    "type": "string",
+                    "description": "URL complète (requis pour get_text et get_links).",
+                },
+                "query": {
+                    "type": "string",
+                    "description": "Terme de recherche (requis pour search).",
+                },
+            },
+            "required": ["action"],
+        },
+    },
+    {
+        "name": "market_futures",
+        "description": (
+            "Obtient la cotation en direct et les niveaux de référence pour un "
+            "future indice US ou Or. Instruments : ES (S&P 500), NQ (Nasdaq 100), "
+            "GC (Or)."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "instrument": {
+                    "type": "string",
+                    "enum": ["ES", "NQ", "GC"],
+                    "description": "Instrument futures : ES, NQ ou GC",
+                },
+            },
+            "required": ["instrument"],
         },
     },
 ]
@@ -738,6 +794,28 @@ class WorkerAgent:
                 result = await tool.execute(**inputs)
                 if result.is_error:
                     await self._log("error", f"fusion_360 erreur: {result.content[:200]}")
+                return result.content
+
+            if name == "browser":
+                from jarvis.capabilities.tools.browser import BrowserTool  # lazy
+
+                await self._log(
+                    "tool",
+                    f"browser: {inputs.get('action', '')}",
+                    data={"inputs": str(inputs)[:120]},
+                )
+                result = await BrowserTool().execute(**inputs)
+                if result.is_error:
+                    await self._log("error", f"browser erreur: {result.content[:200]}")
+                return result.content
+
+            if name == "market_futures":
+                from jarvis.capabilities.tools.market_futures import MarketFuturesTool  # lazy
+
+                await self._log("tool", f"market_futures: {inputs.get('instrument', '')}")
+                result = await MarketFuturesTool().execute(**inputs)
+                if result.is_error:
+                    await self._log("error", f"market_futures erreur: {result.content[:200]}")
                 return result.content
 
             return f"Outil inconnu : {name}"

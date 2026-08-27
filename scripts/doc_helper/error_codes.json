@@ -640,6 +640,77 @@
       "capabilities/tools/map_control.py"
     ]
   },
+  "JRV-TOL-015": {
+    "domain": "TOL",
+    "severity": "warning",
+    "title_fr": "Échec cotation futures",
+    "message_fr": "L'outil market_futures n'a pas pu récupérer la cotation Yahoo Finance.",
+    "resolution_fr": "Vérifie la connectivité réseau ou le symbole du future demandé.",
+    "docs": [
+      "04-capabilities/tools/market_futures.md"
+    ],
+    "since": "0.3.3",
+    "modules": [
+      "capabilities/tools/market_futures.py"
+    ]
+  },
+  "JRV-TOL-016": {
+    "domain": "TOL",
+    "severity": "warning",
+    "title_fr": "Échec journal de trading",
+    "message_fr": "L'outil trading_journal n'a pas pu lire ou écrire dans le Memory Kernel.",
+    "resolution_fr": "Vérifie memory_data/jarvis_memory.db et les permissions disque.",
+    "docs": [
+      "04-capabilities/tools/trading_journal.md"
+    ],
+    "since": "0.3.3",
+    "modules": [
+      "capabilities/tools/trading_journal.py"
+    ]
+  },
+  "JRV-TOL-017": {
+    "domain": "TOL",
+    "severity": "warning",
+    "title_fr": "Fact de journal de trading corrompu",
+    "message_fr": "Un fact du journal de trading n'a pas pu être décodé (JSON invalide ou champ manquant) et a été ignoré.",
+    "resolution_fr": "Inspecte memory_data/jarvis_memory.db pour le fact concerné — probable écriture partielle.",
+    "docs": [
+      "04-capabilities/tools/trading_journal.md"
+    ],
+    "since": "0.3.3",
+    "modules": [
+      "capabilities/tools/trading_journal.py",
+      "interfaces/api/trading.py"
+    ]
+  },
+  "JRV-TOL-018": {
+    "domain": "TOL",
+    "severity": "warning",
+    "title_fr": "Échec lecture CRM Polaris",
+    "message_fr": "Un outil crm_pipeline/crm_installateurs/crm_report n'a pas pu lire le fichier CRM Polaris (.numbers).",
+    "resolution_fr": "Vérifie que POLARIS_CRM_PATH pointe vers un fichier .numbers existant et que Numbers n'a pas le fichier verrouillé en édition exclusive.",
+    "docs": [
+      "04-capabilities/tools/polaris_crm.md"
+    ],
+    "since": "0.3.3",
+    "modules": [
+      "capabilities/tools/polaris_crm.py"
+    ]
+  },
+  "JRV-TOL-019": {
+    "domain": "TOL",
+    "severity": "warning",
+    "title_fr": "Échec synchronisation Tradovate",
+    "message_fr": "L'outil tradovate_sync n'a pas pu s'authentifier ou récupérer les exécutions depuis l'API Tradovate.",
+    "resolution_fr": "Vérifie TRADOVATE_USERNAME/PASSWORD/CID/SECRET dans .env, TRADOVATE_DEMO (live vs demo) et la connectivité réseau.",
+    "docs": [
+      "04-capabilities/tools/tradovate.md"
+    ],
+    "since": "0.3.3",
+    "modules": [
+      "capabilities/tools/tradovate.py"
+    ]
+  },
   "JRV-SKL-001": {
     "domain": "SKL",
     "severity": "error",

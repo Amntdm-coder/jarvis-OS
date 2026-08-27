@@ -91,7 +91,7 @@ class CalendarListTool(Tool):
 
         try:
             creds = await asyncio.to_thread(_load_creds, self._token, self._creds)
-        except FileNotFoundError as e:
+        except FileNotFoundError as e:  # jrv: état attendu (OAuth non configuré), pas une panne
             # État attendu (OAuth Calendar pas encore configuré) — pas une panne d'outil,
             # ne pas polluer les logs en ERROR à chaque appel (rappels toutes les 60s).
             logger.debug(f"Calendar credentials non configurés : {e}")
@@ -173,7 +173,7 @@ class CalendarCreateTool(Tool):
 
         try:
             creds = await asyncio.to_thread(_load_creds, self._token, self._creds)
-        except FileNotFoundError as e:
+        except FileNotFoundError as e:  # jrv: état attendu (OAuth non configuré), pas une panne
             # État attendu (OAuth Calendar pas encore configuré) — pas une panne d'outil,
             # ne pas polluer les logs en ERROR à chaque appel (rappels toutes les 60s).
             logger.debug(f"Calendar credentials non configurés : {e}")

@@ -98,6 +98,8 @@ GET     /api/system/perf
 GET     /api/system/stats
 GET     /api/tasks
 GET     /api/tools
+GET     /api/trading/journal/today
+GET     /api/trading/quotes
 GET     /api/voice/token
 GET     /api/wakeup/status
 GET     /capabilities

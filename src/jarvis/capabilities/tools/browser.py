@@ -51,8 +51,8 @@ _HEADERS = {
 def _is_blocked_ip(ip_str: str) -> bool:
     try:
         ip = ipaddress.ip_address(ip_str)
-    except ValueError:
-        return True  # IP non parsable : refus prudent
+    except ValueError:  # jrv: contrôle de flux — IP non parsable, refus prudent (pas une erreur)
+        return True
     return (
         ip.is_private
         or ip.is_loopback
@@ -86,7 +86,7 @@ async def _validate_url(url: str) -> str | None:
 
     try:
         infos = await asyncio.get_running_loop().getaddrinfo(host, None)
-    except socket.gaierror:
+    except socket.gaierror:  # jrv: contrôle de flux — DNS injoignable, message rendu à l'appelant
         return "Résolution DNS impossible pour cet hôte."
     if any(_is_blocked_ip(info[4][0]) for info in infos):
         return "Accès aux ressources locales/internes interdit par sécurité."

@@ -757,6 +757,16 @@ ERROR_REGISTRY: dict[str, ErrorSpec] = {
         "since": '0.3.3',
         "modules": ['capabilities/tools/polaris_crm.py'],
     },
+    "JRV-TOL-019": {
+        "domain": 'TOL',
+        "severity": 'warning',
+        "title_fr": 'Échec synchronisation Tradovate',
+        "message_fr": "L'outil tradovate_sync n'a pas pu s'authentifier ou récupérer les exécutions depuis l'API Tradovate.",
+        "resolution_fr": 'Vérifie TRADOVATE_USERNAME/PASSWORD/CID/SECRET dans .env, TRADOVATE_DEMO (live vs demo) et la connectivité réseau.',
+        "docs": ['04-capabilities/tools/tradovate.md'],
+        "since": '0.3.3',
+        "modules": ['capabilities/tools/tradovate.py'],
+    },
     "JRV-UNK-001": {
         "domain": 'UNK',
         "severity": 'error',

@@ -338,7 +338,8 @@ class DailyReviewTool(Tool):
                 try:
                     if datetime.fromisoformat(logged_at).date() != today:
                         continue
-                except ValueError:
+                except ValueError as e:
+                    collector.warning("JRV-TOL-017", "JRV-TOL-017", cause=e)
                     continue
                 entries.append(payload)
 

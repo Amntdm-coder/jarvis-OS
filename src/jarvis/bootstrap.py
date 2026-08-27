@@ -66,6 +66,7 @@ from jarvis.capabilities.tools.trading_journal import (
     DailyReviewTool,
     LogTradeIdeaTool,
 )
+from jarvis.capabilities.tools.tradovate import TradovateSyncTool
 from jarvis.capabilities.tools.vision import VisionTool
 from jarvis.capabilities.tools.weather import WeatherTool
 from jarvis.engine.agent import Agent
@@ -333,6 +334,7 @@ def build(
             max_risk_pct=settings.trading_max_risk,
         ),
         DailyReviewTool(kernel=memory_kernel),
+        TradovateSyncTool(kernel=memory_kernel, settings=settings),
         CrmPipelineTool(crm_path=Path(settings.polaris_crm_path).expanduser()),
         CrmInstallateursTool(crm_path=Path(settings.polaris_crm_path).expanduser()),
         CrmReportTool(crm_path=Path(settings.polaris_crm_path).expanduser()),

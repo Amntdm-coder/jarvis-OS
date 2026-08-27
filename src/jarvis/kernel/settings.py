@@ -375,6 +375,29 @@ class Settings(BaseSettings):
         description="Risque max par trade, en % du capital (défaut 1%).",
     )
 
+    # ── Tradovate (synchronisation des exécutions réelles — lecture seule) ────
+    tradovate_username: SecretStr = Field(
+        default=SecretStr(""), description="Identifiant (name) API Tradovate."
+    )
+    tradovate_password: SecretStr = Field(
+        default=SecretStr(""), description="Mot de passe API Tradovate."
+    )
+    tradovate_cid: str = Field(default="", description="Client ID de l'app API Tradovate.")
+    tradovate_secret: SecretStr = Field(
+        default=SecretStr(""), description="Client Secret de l'app API Tradovate."
+    )
+    tradovate_app_id: str = Field(
+        default="JarvisOS", description="Nom d'app déclaré auprès de Tradovate."
+    )
+    tradovate_app_version: str = Field(default="1.0", description="Version d'app Tradovate.")
+    tradovate_demo: bool = Field(
+        default=False,
+        description=(
+            "True → environnement demo.tradovateapi.com. False (défaut) → "
+            "live.tradovateapi.com (compte réel)."
+        ),
+    )
+
     # ── Polaris (apporteur d'affaires bâtiment — CRM) ───────────
     polaris_crm_path: str = Field(
         default="~/Desktop/Polaris Affaire /CRM POLARIS.numbers",

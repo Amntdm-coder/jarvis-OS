@@ -76,6 +76,11 @@ Terminal format: `[JRV-XXX-NNN] ERROR|WARN|IMPOSSIBLE: message`
 | `JRV-TOL-012` | warning | Échec outil météo | Vérifie OPENWEATHER_API_KEY ou la connectivité réseau. | `04-capabilities/tools/weather.md` |
 | `JRV-TOL-013` | error | Échec sous-agent | Consulte api.log pour la mission enfant et le tool parent. | `04-capabilities/tools/subagent.md` |
 | `JRV-TOL-014` | warning | Échec contrôle carte | Vérifie que l'UI globe est ouverte et que l'API map répond. | `04-capabilities/tools/map_control.md` |
+| `JRV-TOL-015` | warning | Échec cotation futures | Vérifie la connectivité réseau ou le symbole du future demandé. | `04-capabilities/tools/market_futures.md` |
+| `JRV-TOL-016` | warning | Échec journal de trading | Vérifie memory_data/jarvis_memory.db et les permissions disque. | `04-capabilities/tools/trading_journal.md` |
+| `JRV-TOL-017` | warning | Fact de journal de trading corrompu | Inspecte memory_data/jarvis_memory.db pour le fact concerné — probable écriture partielle. | `04-capabilities/tools/trading_journal.md` |
+| `JRV-TOL-018` | warning | Échec lecture CRM Polaris | Vérifie que POLARIS_CRM_PATH pointe vers un fichier .numbers existant et que Numbers n'a pas le fichier verrouillé en édition exclusive. | `04-capabilities/tools/polaris_crm.md` |
+| `JRV-TOL-019` | warning | Échec synchronisation Tradovate | Vérifie TRADOVATE_USERNAME/PASSWORD/CID/SECRET dans .env, TRADOVATE_DEMO (live vs demo) et la connectivité réseau. | `04-capabilities/tools/tradovate.md` |
 | `JRV-UNK-001` | error | Exception non gérée | Consulte les logs %TEMP%\\jarvis\\api.log et le traceback complet en mode debug. | `09-operations/logs-and-doctor.md` |
 | `JRV-VIS-001` | warning | Échec daemon vision | Vérifie les deps vision et vision.log. | `03-providers/vision/daemon.md` |
 | `JRV-VOI-001` | error | LiveKit indisponible (7880) | Relance .\\jarvis.ps1 run ; vérifie livekit.log. | `06-interfaces/voice-livekit.md` |

@@ -233,10 +233,19 @@ forbidden_modules = [
     "jarvis.analytics",
     "jarvis.hardware",
 ]
-# Plugin Fusion 360 instancié à la demande dans worker_agent quand un step
-# nomme `fusion_360` — l'import est lazy et annoté `# lazy: plugin`.
+# Résidus connus tolérés (cf. BACKLOG Phase G "fermer RÈGLE 3 strict") :
+#   - worker_agent instancie des tools plugin à la demande quand un step les
+#     nomme (`fusion_360`, `browser`, `market_futures`) — imports lazy,
+#     annotés `# lazy`, jamais exécutés au chargement du module engine ;
+#   - les collecteurs proactifs `market` / `polaris` réutilisent volontairement
+#     les helpers de lecture des tools correspondants (accès Yahoo Finance /
+#     fichier `.numbers`) pour ne pas dupliquer cet accès — cf. docstrings.
 ignore_imports = [
     "jarvis.engine.mission.worker_agent -> jarvis.capabilities.tools.fusion",
+    "jarvis.engine.mission.worker_agent -> jarvis.capabilities.tools.browser",
+    "jarvis.engine.mission.worker_agent -> jarvis.capabilities.tools.market_futures",
+    "jarvis.engine.proactive.collectors.market -> jarvis.capabilities.tools.market_futures",
+    "jarvis.engine.proactive.collectors.polaris -> jarvis.capabilities.tools.polaris_crm",
 ]
 
 [[tool.importlinter.contracts]]

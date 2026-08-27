@@ -25,6 +25,7 @@ from jarvis.capabilities.tools.polaris_crm import (
 )
 from jarvis.engine.proactive.collectors.base import CollectorBase
 from jarvis.engine.proactive.schemas import ContextItem, ItemType, Priority
+from jarvis.kernel.error_collector import collector
 from jarvis.kernel.settings import settings
 
 
@@ -45,7 +46,9 @@ class PolarisCollector(CollectorBase):
         try:
             _, pipeline = await asyncio.to_thread(_load_rows, crm_path, "Pipeline")
         except Exception as e:
-            logger.warning(f"PolarisCollector: lecture Pipeline impossible ({e})")
+            collector.warning(
+                "JRV-PRO-001", "PolarisCollector: lecture Pipeline impossible", cause=e
+            )
             pipeline = []
 
         en_retard = []
@@ -98,7 +101,9 @@ class PolarisCollector(CollectorBase):
         try:
             _, reconductions = await asyncio.to_thread(_load_rows, crm_path, "Reconductions")
         except Exception as e:
-            logger.warning(f"PolarisCollector: lecture Reconductions impossible ({e})")
+            collector.warning(
+                "JRV-PRO-001", "PolarisCollector: lecture Reconductions impossible", cause=e
+            )
             reconductions = []
 
         proches = [

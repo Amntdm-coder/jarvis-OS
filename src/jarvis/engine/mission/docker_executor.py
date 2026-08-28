@@ -10,6 +10,7 @@ Un container par projet : créé au démarrage, détruit à la fin.
 from __future__ import annotations
 
 import asyncio
+import os
 from pathlib import Path
 
 from loguru import logger
@@ -29,6 +30,27 @@ class DockerExecutor:
         self._network = network
 
     # ── Lifecycle ─────────────────────────────────────────────────────────────
+
+    def _mount_user_args(self) -> list[str]:
+        """Fait tourner le container avec l'uid:gid propriétaire du workspace.
+
+        `--cap-drop ALL` retire au root du container CAP_DAC_OVERRIDE : sur un
+        Docker natif (Linux), ce root ne peut alors plus écrire dans le volume
+        bind-monté si celui-ci appartient à un autre uid — ce qui est le cas en
+        prod (workspace créé par le process Jarvis) comme en CI. On aligne donc
+        l'uid du process container sur le propriétaire du montage. Sous Docker
+        Desktop (macOS/Windows) le partage de fichiers neutralise déjà les uid,
+        l'option y est simplement sans effet. `HOME=/workspace` : l'uid n'a pas
+        d'entrée /etc/passwd, il faut un HOME inscriptible pour git/pip.
+        """
+        if not hasattr(os, "getuid"):
+            return []
+        try:
+            st = self._workspace.stat()
+            uid, gid = st.st_uid, st.st_gid
+        except OSError:
+            uid, gid = os.getuid(), os.getgid()
+        return ["--user", f"{uid}:{gid}", "-e", "HOME=/workspace"]
 
     async def start(self) -> None:
         """Crée et démarre le container. Le workspace est monté en volume rw."""
@@ -50,6 +72,7 @@ class DockerExecutor:
             "no-new-privileges",
             "--cap-drop",
             "ALL",
+            *self._mount_user_args(),
             "-v",
             f"{self._workspace}:/workspace:rw",
             "-w",

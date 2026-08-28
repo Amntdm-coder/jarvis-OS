@@ -48,7 +48,7 @@ class DockerExecutor:
         try:
             st = self._workspace.stat()
             uid, gid = st.st_uid, st.st_gid
-        except OSError:
+        except OSError:  # jrv: repli — workspace non stat-able, on retombe sur l'uid du process
             uid, gid = os.getuid(), os.getgid()
         return ["--user", f"{uid}:{gid}", "-e", "HOME=/workspace"]
 
